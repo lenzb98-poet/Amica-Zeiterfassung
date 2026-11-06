@@ -8,9 +8,9 @@ import { FIRMA } from './firma'
 import { formatiereDatumLang, formatiereEuro, formatiereStunden } from './format'
 import type { Rechnung } from './typen'
 
-const mm = (wert: number) => (wert * 72) / 25.4
+export const mm = (wert: number) => (wert * 72) / 25.4
 
-const FARBE = {
+export const FARBE = {
   gruen: '#2c6214',
   gruenHell: '#eef4ea',
   orange: '#f97a1f',
@@ -38,7 +38,7 @@ let ressourcen: Promise<{
   unterschrift: string
 }> | null = null
 
-function ladeRessourcen() {
+export function ladeRessourcen() {
   ressourcen ??= Promise.all([
     alsBase64(jostRegularUrl),
     alsBase64(jostMediumUrl),
@@ -53,7 +53,7 @@ function ladeRessourcen() {
   return ressourcen
 }
 
-const SCHRIFTEN: TFontDictionary = {
+export const SCHRIFTEN: TFontDictionary = {
   Jost: {
     normal: 'Jost-Regular.ttf',
     bold: 'Jost-SemiBold.ttf',
@@ -75,7 +75,7 @@ function anredeZeile(r: Rechnung['recipient']): string {
   return `Guten Tag ${r.name},`
 }
 
-function kleineUeberschrift(text: string, alignment: 'left' | 'right' = 'left'): Content {
+export function kleineUeberschrift(text: string, alignment: 'left' | 'right' = 'left'): Content {
   return {
     text: text.toUpperCase(),
     font: 'JostMedium',

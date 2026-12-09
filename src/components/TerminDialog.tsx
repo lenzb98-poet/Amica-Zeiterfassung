@@ -12,10 +12,10 @@ import {
   terminDauer,
   terminEnde,
   terminStart,
+  wegText,
   zeitText,
   type Luecke,
   type Termin,
-  type Weg,
   type Wegrechner,
 } from '../lib/planung'
 import {
@@ -28,7 +28,7 @@ import {
 } from '../lib/termine'
 import Blatt from './Blatt'
 import KlientenWahl from './KlientenWahl'
-import { AutoSymbol, OrtSymbol, WiederholenSymbol } from './Symbole'
+import { RadSymbol, OrtSymbol, WiederholenSymbol } from './Symbole'
 
 export type TerminVorlage = {
   client_id?: string
@@ -388,7 +388,7 @@ function Pruefung({ ergebnisse, klienten, serie }: { ergebnisse: Ergebnis[] | nu
       <ul className="pruefung-wege">
         {e.erster ? (
           <li>
-            <AutoSymbol />
+            <RadSymbol />
             <span>
               Erster Termin des Tages · {wegText(e.plan.anfahrt)} von zu Hause
             </span>
@@ -400,7 +400,7 @@ function Pruefung({ ergebnisse, klienten, serie }: { ergebnisse: Ergebnis[] | nu
           <WegZeile luecke={e.nachher} richtung="nachher" name={name(e.nachher.nach.client_id)} />
         ) : (
           <li>
-            <AutoSymbol />
+            <RadSymbol />
             <span>Letzter Termin · {wegText(e.plan.heimweg)} nach Hause</span>
           </li>
         )}
@@ -413,10 +413,6 @@ function Pruefung({ ergebnisse, klienten, serie }: { ergebnisse: Ergebnis[] | nu
   )
 }
 
-function wegText(w: Weg | null): string {
-  if (!w) return ''
-  return `${w.genau ? '' : 'ca. '}${w.minuten} Min`
-}
 
 function WegZeile({ luecke, richtung, name }: { luecke: Luecke; richtung: 'vorher' | 'nachher'; name: string }) {
   const { status, frei, weg } = luecke
@@ -428,13 +424,13 @@ function WegZeile({ luecke, richtung, name }: { luecke: Luecke; richtung: 'vorhe
     status === 'ueberschneidung'
       ? 'überschneidet sich!'
       : status === 'zuKnapp'
-        ? `${wegText(weg)} Fahrt, aber nur ${frei} Min Zeit`
+        ? `${wegText(weg)} Rad, aber nur ${frei} Min Zeit`
         : status === 'knapp'
-          ? `${wegText(weg)} Fahrt – knapp, ${frei} Min Zeit`
-          : `${wegText(weg)} Fahrt, ${frei} Min Zeit`
+          ? `${wegText(weg)} Rad – knapp, ${frei} Min Zeit`
+          : `${wegText(weg)} Rad, ${frei} Min Zeit`
   return (
     <li className={status}>
-      <AutoSymbol />
+      <RadSymbol />
       <span>
         {wann} · {bewertung}
       </span>
@@ -448,5 +444,5 @@ function beschreibeProblem(e: Ergebnis, name: (id: string) => string): string {
   const andere = l.vor.id === '__neu__' ? l.nach : l.vor
   return l.status === 'ueberschneidung'
     ? `überschneidet sich mit ${name(andere.client_id)}`
-    : `nur ${l.frei} Min bis ${name(andere.client_id)}, Fahrt ${wegText(l.weg)}`
+    : `nur ${l.frei} Min bis ${name(andere.client_id)}, Rad ${wegText(l.weg)}`
 }

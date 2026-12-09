@@ -19,7 +19,7 @@ import { ladeTermine } from '../lib/termine'
 import { useWege } from '../lib/useWege'
 import Blatt from './Blatt'
 import KlientenWahl from './KlientenWahl'
-import { AutoSymbol } from './Symbole'
+import { RadSymbol } from './Symbole'
 
 type Props = {
   klienten: Klient[]
@@ -306,8 +306,8 @@ function Vorschlag({ v, beste, serie, tag, klienten, farbe, fensterVon, fensterB
             {serie ? `${WOCHENTAG_LANG[v.wochentag]}s` : tagTextMittel(v.datum)}, {zeitText(v.start)} – {zeitText(v.ende)}
           </strong>
           <span className="vorschlag-text">
-            <AutoSymbol />
-            {v.mehrWeg <= 5 ? 'kaum Umweg' : `+${v.mehrWeg} Min Fahrt`}
+            <RadSymbol />
+            {v.mehrWeg <= 5 ? 'kaum Umweg' : `ca. +${v.mehrWeg} Min Radweg`}
             {v.vorher && ` · nach ${name(v.vorher.client_id)}`}
             {v.nachher && ` · vor ${name(v.nachher.client_id)}`}
             {!v.vorher && !v.nachher && ' · Tag noch frei'}

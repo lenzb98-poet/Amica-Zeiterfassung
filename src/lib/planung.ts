@@ -129,12 +129,12 @@ export function rhythmusText(wochen: number | null): string | null {
 
 /* ---------- Wegzeiten ---------- */
 
-/** Durchschnittstempo mit dem Auto in der Stadt, inklusive Ampeln. */
-const STADT_KMH = 22
-/** Parkplatz suchen, zur Tür gehen. */
-const PARKEN_MIN = 5
-/** Straßen sind länger als die Luftlinie. */
-const UMWEG_FAKTOR = 1.35
+/** Durchschnittstempo mit dem Fahrrad in der Stadt, inklusive Ampeln. */
+const RAD_KMH = 15
+/** Rad abschließen, zur Tür gehen. */
+const ABSCHLIESSEN_MIN = 2
+/** Radwege sind länger als die Luftlinie. */
+const UMWEG_FAKTOR = 1.3
 /** So viel Luft wünschen wir uns zusätzlich zur Fahrt. */
 export const PUFFER_MIN = 10
 
@@ -146,7 +146,7 @@ export type Weg = {
 }
 
 function wegAusKm(km: number, genau: boolean): Weg {
-  const fahrt = (km / STADT_KMH) * 60 + PARKEN_MIN
+  const fahrt = (km / RAD_KMH) * 60 + ABSCHLIESSEN_MIN
   return { minuten: Math.max(5, Math.ceil(fahrt / 5) * 5), km: Math.round(km * 10) / 10, genau }
 }
 
@@ -182,13 +182,18 @@ export function erstelleWegrechner(
         } else if (kmA !== null && kmB !== null) {
           weg = wegAusKm(Math.max(Math.abs(kmA - kmB), (kmA + kmB) * 0.6), false)
         } else {
-          weg = { minuten: 20, km: 5, genau: false }
+          weg = wegAusKm(4, false)
         }
       }
     }
     cache.set(schluessel, weg)
     return weg
   }
+}
+
+/** Wegzeiten sind immer grobe Schätzungen fürs Fahrrad: "ca. 15 Min". */
+export function wegText(w: Weg | null): string {
+  return w ? `ca. ${w.minuten} Min` : ''
 }
 
 /* ---------- Tagesplan ---------- */

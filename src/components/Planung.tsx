@@ -57,6 +57,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
   const [offene, setOffene] = useState<Termin[]>([])
   const [offeneAufgeklappt, setOffeneAufgeklappt] = useState(false)
   const [laedt, setLaedt] = useState(true)
+  const [geladeneWoche, setGeladeneWoche] = useState<string | null>(null)
   const [fehlt, setFehlt] = useState(false)
   const [fehler, setFehler] = useState<string | null>(null)
   const [stand, setStand] = useState(0)
@@ -100,6 +101,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
         setTermine(data ?? [])
         setFehler(null)
       }
+      setGeladeneWoche(montag)
       setLaedt(false)
     })
     return () => {
@@ -450,6 +452,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
           weg={weg}
           heute={heute}
           zeigeKopf={ansicht === 'woche'}
+          bereit={!laedt && geladeneWoche === montag}
           onLeerTippen={(d, minute) => neuerTermin({ date: d, start: minute })}
           onTerminTippen={setDetails}
           onVerschieben={verschieben}

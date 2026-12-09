@@ -84,7 +84,8 @@ Konto existiert.
 Die Wegzeiten sind Schätzungen: Adressen werden einmalig über
 OpenStreetMap (Nominatim) in Koordinaten umgewandelt und auf dem Gerät
 gemerkt — gesendet wird nur Straße, PLZ und Ort, kein Name. Gerechnet wird
-mit Luftlinie × 1,35 bei ca. 22 km/h Stadtverkehr plus 5 Minuten zum Parken.
+fürs **Fahrrad**: Luftlinie × 1,3 bei ca. 15 km/h plus 2 Minuten zum
+Abschließen, aufgerundet auf 5 Minuten. Angezeigt wird immer „ca.“.
 Startpunkt ist die Firmenadresse aus `src/lib/firma.ts`.
 
 **Einrichtung:** einmalig `supabase/migrations/20261209_planung.sql` im

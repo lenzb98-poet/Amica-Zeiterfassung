@@ -12,12 +12,13 @@ import {
   verteileSpalten,
   wochentagIndex,
   zeitText,
+  wegText,
   type Luecke,
   type Termin,
   type Wegrechner,
 } from '../lib/planung'
 import { formatiereStunden } from '../lib/format'
-import { AutoSymbol } from './Symbole'
+import { RadSymbol } from './Symbole'
 
 const PX = 1 // Pixel pro Minute
 const RASTER = 15
@@ -30,6 +31,8 @@ type Props = {
   weg: Wegrechner
   heute: string
   zeigeKopf: boolean
+  /** Erst wenn die Termine dieser Tage geladen sind, wird zur passenden Uhrzeit gescrollt. */
+  bereit: boolean
   onLeerTippen: (datum: string, minute: number) => void
   onTerminTippen: (termin: Termin) => void
   onVerschieben: (termin: Termin, datum: string, start: number, ende: number) => void
@@ -62,6 +65,7 @@ export default function Kalenderraster({
   weg,
   heute,
   zeigeKopf,
+  bereit,
   onLeerTippen,
   onTerminTippen,
   onVerschieben,
@@ -95,11 +99,12 @@ export default function Kalenderraster({
   const vonMin = vonStunde * 60
   const hoehe = (bisStunde - vonStunde) * 60 * PX
 
-  // Beim ersten Anzeigen zur passenden Uhrzeit scrollen.
+  // Sobald die Termine da sind, einmal zur passenden Uhrzeit scrollen:
+  // zum ersten Termin bzw. am heutigen Tag eine Stunde vor jetzt.
   const gescrollt = useRef(false)
   useLayoutEffect(() => {
     const el = scrollRef.current
-    if (!el || gescrollt.current) return
+    if (!el || gescrollt.current || !bereit) return
     gescrollt.current = true
     const erste = termine
       .filter((t) => tage.includes(t.date))
@@ -108,7 +113,7 @@ export default function Kalenderraster({
     const ziel = tage.includes(heute) ? Math.min(erste, jetztMin - 60) : Math.min(erste, 7 * 60 + 30)
     el.scrollTop = Math.max(0, (Math.max(ziel, 6 * 60) - 30 - vonMin) * PX)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [bereit])
 
   // Termine je Tag, mit der laufenden Verschiebung als Vorschau.
   const termineJeTag = useMemo(() => {
@@ -409,13 +414,12 @@ export default function Kalenderraster({
 
 function Wegmarke({ luecke, vonMin }: { luecke: Luecke; vonMin: number }) {
   const { frei, weg, status } = luecke
-  const ca = weg.genau ? '' : 'ca. '
   const text =
     status === 'ueberschneidung'
       ? 'Überschneidung'
       : status === 'zuKnapp'
-        ? `${ca}${weg.minuten} Min Fahrt · nur ${frei} frei`
-        : `${ca}${weg.minuten} Min Fahrt`
+        ? `${wegText(weg)} · nur ${frei} frei`
+        : wegText(weg)
 
   if (frei >= 24) {
     return (
@@ -425,7 +429,7 @@ function Wegmarke({ luecke, vonMin }: { luecke: Luecke; vonMin: number }) {
         title={`${weg.km.toLocaleString('de-DE')} km`}
       >
         <span className="wegmarke-pille">
-          <AutoSymbol />
+          <RadSymbol />
           {text}
         </span>
       </div>
@@ -438,7 +442,7 @@ function Wegmarke({ luecke, vonMin }: { luecke: Luecke; vonMin: number }) {
       title={`${weg.km.toLocaleString('de-DE')} km`}
     >
       <span className="wegmarke-pille">
-        <AutoSymbol />
+        <RadSymbol />
         {text}
       </span>
     </div>

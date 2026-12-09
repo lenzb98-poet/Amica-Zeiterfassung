@@ -18,13 +18,14 @@ function Symbol({ children, className }: P & { children: React.ReactNode }) {
   )
 }
 
-export const AutoSymbol = (p: P) => (
+export const RadSymbol = (p: P) => (
   <Symbol {...p}>
-    <path d="M5 16V11l2-5h10l2 5v5" />
-    <path d="M3 16h18v2H3z" />
-    <circle cx="7.5" cy="18.5" r="1.5" />
-    <circle cx="16.5" cy="18.5" r="1.5" />
-    <path d="M5 11h14" />
+    <circle cx="5.5" cy="16.5" r="3.5" />
+    <circle cx="18.5" cy="16.5" r="3.5" />
+    <path d="M5.5 16.5L9 9h6l3.5 7.5" />
+    <path d="M9 9l3 7.5L15 9" />
+    <path d="M8 6h3" />
+    <path d="M15 9l-1-3h2.5" />
   </Symbol>
 )
 

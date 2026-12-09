@@ -11,6 +11,7 @@ import {
   terminDauer,
   terminEnde,
   terminStart,
+  wegText,
   zeitText,
   type Tagesplan,
   type Termin,
@@ -18,7 +19,7 @@ import {
 import { terminLoeschen, zeitAusTerminErfassen, type Umfang } from '../lib/termine'
 import Blatt from './Blatt'
 import Unterschriftsfeld from './Unterschriftsfeld'
-import { AutoSymbol, HakenSymbol, InfoSymbol, OrtSymbol, StiftSymbol, UhrSymbol, WiederholenSymbol } from './Symbole'
+import { RadSymbol, HakenSymbol, InfoSymbol, OrtSymbol, StiftSymbol, UhrSymbol, WiederholenSymbol } from './Symbole'
 
 type Props = {
   termin: Termin
@@ -151,17 +152,17 @@ export default function TerminDetails({
 
           {(vorher || istErster) && (
             <li className={vorher ? `weg-${vorher.status}` : undefined}>
-              <AutoSymbol />
+              <RadSymbol />
               <span>
                 {vorher
-                  ? `${vorher.weg.genau ? '' : 'ca. '}${vorher.weg.minuten} Min Fahrt von ${klientName(vorher.vor.client_id)}` +
+                  ? `${wegText(vorher.weg)} mit dem Rad von ${klientName(vorher.vor.client_id)}` +
                     (vorher.status === 'ueberschneidung'
                       ? ' – überschneidet sich!'
                       : vorher.status === 'zuKnapp'
                         ? ` – nur ${vorher.frei} Min Zeit!`
                         : ` · ${vorher.frei} Min Zeit`)
                   : plan?.anfahrt
-                    ? `${plan.anfahrt.genau ? '' : 'ca. '}${plan.anfahrt.minuten} Min Anfahrt von zu Hause · los um ${zeitText(terminStart(termin) - plan.anfahrt.minuten)}`
+                    ? `${wegText(plan.anfahrt)} mit dem Rad von zu Hause · los um ${zeitText(terminStart(termin) - plan.anfahrt.minuten)}`
                     : null}
               </span>
             </li>

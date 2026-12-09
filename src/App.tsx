@@ -8,6 +8,7 @@ import Klientenseite from './components/Klientenseite'
 import Modulleiste, { type Modul } from './components/Modulleiste'
 import Rechnungen from './components/Rechnungen'
 import Steuern from './components/Steuern'
+import Planung from './components/Planung'
 import Branding from './components/Branding'
 
 const VERLAUFS_ZUSTAND = 'klient-details'
@@ -64,6 +65,14 @@ export default function App() {
     setOffenerKlient(null)
   }, [])
 
+  const klientAusPlanungOeffnen = useCallback(
+    (klient: Klient) => {
+      setModul('zeiterfassung')
+      klientOeffnen(klient)
+    },
+    [klientOeffnen],
+  )
+
   if (!ready) {
     return (
       <main className="login">
@@ -77,7 +86,7 @@ export default function App() {
   }
 
   return (
-    <main className="app">
+    <main className={`app${modul === 'planung' ? ' app-breit' : ''}`}>
       <header className="app-header">
         <h1 className="visuell-versteckt">Amica Zeiterfassung</h1>
         <Branding />
@@ -88,7 +97,9 @@ export default function App() {
 
       <Modulleiste aktiv={modul} onWechseln={modulWechseln} />
 
-      {modul === 'rechnungen' ? (
+      {modul === 'planung' ? (
+        <Planung onKlientOeffnen={klientAusPlanungOeffnen} />
+      ) : modul === 'rechnungen' ? (
         <Rechnungen />
       ) : modul === 'steuern' ? (
         <Steuern />

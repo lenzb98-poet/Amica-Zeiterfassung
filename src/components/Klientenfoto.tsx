@@ -5,7 +5,16 @@ import { supabase } from '../lib/supabase'
  * Zeigt ein Klientenfoto. Der Bucket ist privat, deshalb wird pro Bild ein
  * zeitlich begrenzter Link erzeugt. Ohne Foto erscheinen die Initialen.
  */
-export default function Klientenfoto({ pfad, name }: { pfad: string | null; name: string }) {
+export default function Klientenfoto({
+  pfad,
+  name,
+  farbe,
+}: {
+  pfad: string | null
+  name: string
+  /** Kalenderfarbe: färbt die Initialen und den Ring ums Foto. */
+  farbe?: string
+}) {
   const [url, setUrl] = useState<string | null>(null)
 
   useEffect(() => {
@@ -27,11 +36,22 @@ export default function Klientenfoto({ pfad, name }: { pfad: string | null; name
   }, [pfad])
 
   if (url) {
-    return <img className="klient-foto" src={url} alt={`Foto von ${name}`} />
+    return (
+      <img
+        className="klient-foto"
+        src={url}
+        alt={`Foto von ${name}`}
+        style={farbe ? { boxShadow: `0 0 0 3px #fff, 0 0 0 5px ${farbe}` } : undefined}
+      />
+    )
   }
 
   return (
-    <span className="klient-foto klient-foto-platzhalter" aria-hidden="true">
+    <span
+      className="klient-foto klient-foto-platzhalter"
+      aria-hidden="true"
+      style={farbe ? { background: farbe } : undefined}
+    >
       {initialen(name)}
     </span>
   )

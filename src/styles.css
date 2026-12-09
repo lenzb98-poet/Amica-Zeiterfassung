@@ -855,3 +855,915 @@ select {
   align-items: center;
   gap: 8px;
 }
+
+/* ======================================================================
+   Planung
+   ====================================================================== */
+
+.app.app-breit { max-width: 1180px; }
+
+.symbol { width: 1.1em; height: 1.1em; flex-shrink: 0; vertical-align: -0.18em; }
+.mit-symbol { display: inline-flex; align-items: center; gap: 8px; }
+.zentriert { text-align: center; }
+.klein { font-size: 14px; }
+
+.text-knopf {
+  align-self: flex-start;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* --- Segmente (Auswahl wie bei iOS) --- */
+
+.segmente {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.segment {
+  padding: 9px 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.segment:hover:not(.aktiv) { background: #fff; }
+.segment.aktiv {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(36, 86, 79, 0.2);
+}
+.segmente.klein .segment { padding: 7px 14px; font-size: 14px; }
+
+.segment-bis {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.segment-bis input { flex: 0 0 auto; width: 108px; padding: 8px 10px; font-size: 15px; border-radius: 999px; }
+
+.serie-bis {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+.serie-bis input { flex: 0 0 auto; width: auto; padding: 8px 12px; font-size: 15px; }
+
+/* --- Pop-up-Blatt --- */
+
+.blatt-hintergrund {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(38, 48, 43, 0.32);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  animation: einblenden 220ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.blatt {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: min(860px, calc(100dvh - 48px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: 24px;
+  box-shadow: 0 24px 64px rgba(38, 48, 43, 0.25);
+}
+.blatt.breit { max-width: 680px; }
+
+.blatt-streifen { height: 6px; background: var(--blatt-farbe); flex-shrink: 0; }
+
+.blatt-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 8px;
+}
+.blatt-kopf h2 { margin: 0; font-size: 20px; }
+
+.blatt-zu {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(38, 48, 43, 0.06);
+  border: none;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 18px;
+}
+.blatt-zu:hover { background: rgba(38, 48, 43, 0.1); color: var(--ink); }
+
+.blatt-inhalt {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 20px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blatt-fuss {
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  background: rgba(247, 244, 239, 0.92);
+  border-top: 1px solid var(--border);
+}
+.blatt-fuss .knopfreihe { justify-content: flex-end; }
+
+@media (max-width: 640px) {
+  .blatt-hintergrund { align-items: flex-end; padding: 0; }
+  .blatt, .blatt.breit {
+    max-width: none;
+    max-height: calc(100dvh - 28px);
+    border-radius: 22px 22px 0 0;
+  }
+  .blatt::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 38px;
+    height: 5px;
+    margin-left: -19px;
+    border-radius: 999px;
+    background: rgba(38, 48, 43, 0.18);
+    z-index: 1;
+  }
+  .blatt-fuss .knopfreihe .primary { flex: 1; }
+}
+
+/* Unterschriftsfenster liegt über einem offenen Blatt. */
+.overlay { z-index: 60; }
+
+/* --- Termin-Formular --- */
+
+.termin-formular { display: flex; flex-direction: column; gap: 18px; }
+.termin-formular .field { color: var(--muted); }
+.feld-zeit { flex: 0 0 38% !important; }
+.feld-hinweis.mit-symbol { color: var(--muted); }
+
+/* --- Klienten-Auswahl --- */
+
+.klientenwahl { display: flex; flex-direction: column; gap: 10px; }
+
+.klientenwahl-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.klient-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.klient-chip:hover:not(.aktiv) { background: var(--farbe-hell); }
+.klient-chip.aktiv {
+  background: var(--farbe-hell);
+  border-color: var(--farbe);
+  box-shadow: 0 0 0 1px var(--farbe);
+  font-weight: 600;
+}
+
+.chip-punkt {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--farbe, var(--accent));
+}
+
+.suchfeld {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--feld);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}
+.suchfeld input { border: none; background: transparent; padding: 10px 0; box-shadow: none !important; }
+
+/* --- Farbwahl --- */
+
+.farbwahl { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.farbfeld {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(38, 48, 43, 0.2);
+}
+.farbfeld.gewaehlt { box-shadow: 0 0 0 2px currentColor, 0 2px 8px rgba(38, 48, 43, 0.2); transform: scale(1.08); }
+
+/* --- "Passt das?" --- */
+
+.pruefung {
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 15px;
+  color: var(--ink);
+  transition: background 0.3s, border-color 0.3s;
+  border: 1px solid transparent;
+}
+.pruefung.leer { background: rgba(38, 48, 43, 0.04); color: var(--muted); }
+.pruefung.gut { background: rgba(47, 111, 107, 0.08); border-color: rgba(47, 111, 107, 0.18); }
+.pruefung.warnung { background: rgba(168, 53, 44, 0.07); border-color: rgba(168, 53, 44, 0.2); }
+.pruefung ul { margin: 6px 0 0; padding-left: 18px; }
+.pruefung-wege { list-style: none; padding: 0 !important; margin: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.pruefung-wege li { display: flex; gap: 8px; align-items: flex-start; }
+.pruefung-wege .symbol { margin-top: 3px; color: var(--accent); }
+.pruefung-wege li.knapp .symbol { color: #c26a12; }
+.pruefung-wege li.zuKnapp, .pruefung-wege li.ueberschneidung { color: var(--danger); }
+.pruefung-wege li.zuKnapp .symbol, .pruefung-wege li.ueberschneidung .symbol { color: var(--danger); }
+.pruefung-bilanz { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+/* --- Kopf der Planung --- */
+
+.planung { gap: 16px; }
+
+.planung-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.planung-titel { display: flex; align-items: baseline; gap: 10px; }
+.planung-titel h2 { font-size: 22px; }
+.kw {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(47, 111, 107, 0.1);
+  color: var(--accent-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.planung-steuerung { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.blaettern { display: flex; align-items: center; gap: 6px; }
+
+.rund-knopf {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 18px;
+}
+.rund-knopf:hover { background: #fff; }
+.heute-knopf { padding: 8px 16px; border-radius: 999px; color: var(--ink); }
+.heute-knopf:disabled { opacity: 0.5; cursor: default; }
+
+.planung-aktionen { display: flex; gap: 10px; flex-wrap: wrap; }
+.planung-aktionen .primary { padding: 12px 20px; }
+.finder-knopf { padding: 12px 16px; color: var(--accent-dark); font-weight: 600; border-radius: 14px; }
+
+/* --- Kennzahlen --- */
+
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  transition: opacity 0.2s;
+}
+.kennzahlen.laedt { opacity: 0.5; }
+
+.kennzahl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--card);
+  -webkit-backdrop-filter: var(--glas);
+  backdrop-filter: var(--glas);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 16px;
+  box-shadow: var(--schatten);
+}
+.kennzahl-wert { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.kennzahl-titel { color: var(--muted); font-size: 13px; line-height: 1.3; }
+
+@media (max-width: 640px) {
+  .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kennzahl { padding: 10px 12px; }
+  .kennzahl-wert { font-size: 19px; }
+}
+
+.planung-warnung {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(168, 53, 44, 0.08);
+  color: var(--danger);
+  font-size: 15px;
+}
+
+/* --- Noch nicht erfasste Termine --- */
+
+.offene-erfassung { padding: 4px 6px; }
+.offene-kopf {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: none;
+  border: none;
+  color: var(--ink);
+  text-align: left;
+  font-size: 15px;
+}
+.offene-kopf > span:nth-child(2) { flex: 1; }
+.offen-punkt { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+.offene-pfeil { color: var(--accent); font-weight: 600; font-size: 14px; }
+.offene-liste { list-style: none; margin: 0; padding: 0 10px 8px; display: flex; flex-direction: column; }
+.offene-liste li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.offene-termin {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--ink);
+  text-align: left;
+  font-size: 15px;
+}
+.offene-termin .hinweis { font-size: 14px; }
+
+/* --- Wochenstreifen (Tagesansicht) --- */
+
+.wochenstreifen {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
+  background: var(--card);
+  -webkit-backdrop-filter: var(--glas);
+  backdrop-filter: var(--glas);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 18px;
+  box-shadow: var(--schatten);
+}
+
+.streifen-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 0 7px;
+  background: transparent;
+  border: none;
+  border-radius: 14px;
+  color: var(--ink);
+}
+.streifen-tag:hover:not(.aktiv) { background: rgba(255, 255, 255, 0.7); }
+.streifen-wt { font-size: 12px; color: var(--muted); font-weight: 500; }
+.streifen-zahl { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.streifen-tag.heute .streifen-zahl { color: var(--orange); }
+.streifen-tag.aktiv { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(36, 86, 79, 0.2); }
+.streifen-tag.aktiv .streifen-wt, .streifen-tag.aktiv .streifen-zahl { color: #fff; }
+.streifen-punkte { display: flex; gap: 3px; height: 6px; }
+.streifen-punkte span { width: 6px; height: 6px; border-radius: 50%; }
+.streifen-tag.aktiv .streifen-punkte span { box-shadow: 0 0 0 1.5px #fff; }
+.streifen-punkte .problem { background: var(--danger); }
+
+.tagesbogen { margin: -4px 0 0; color: var(--muted); font-size: 15px; text-align: center; }
+.tagesbogen strong { color: var(--ink); }
+
+/* --- Kalender --- */
+
+.kalender {
+  --uhr-breite: 52px;
+  background: var(--card);
+  -webkit-backdrop-filter: var(--glas);
+  backdrop-filter: var(--glas);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 20px;
+  box-shadow: var(--schatten);
+  overflow: hidden;
+}
+
+.kalender-kopf {
+  display: grid;
+  grid-template-columns: var(--uhr-breite) repeat(var(--tage), minmax(0, 1fr));
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.kalender-tag-kopf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 2px 6px;
+  border-left: 1px solid var(--border);
+  min-width: 0;
+}
+.kopf-wochentag { font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.kopf-zahl {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 600;
+}
+.kalender-tag-kopf.heute .kopf-zahl { background: var(--orange); color: #fff; }
+.kalender-tag-kopf.heute .kopf-wochentag { color: var(--orange); }
+.kopf-summe {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kopf-warnung { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+
+.kalender-scroll {
+  position: relative;
+  max-height: max(440px, calc(100dvh - 330px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.kalender.ohne-kopf .kalender-scroll { max-height: max(460px, calc(100dvh - 300px)); }
+
+.kalender-koerper { position: relative; display: flex; }
+
+.kalender-uhrzeiten {
+  position: relative;
+  flex: 0 0 var(--uhr-breite);
+}
+.kalender-uhrzeiten span {
+  position: absolute;
+  right: 8px;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.kalender-spalten {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--tage), minmax(0, 1fr));
+  /* Stundenlinien kräftiger, halbe Stunden zart. */
+  background-image:
+    linear-gradient(to bottom, rgba(38, 48, 43, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 48, 43, 0.035) 1px, transparent 1px);
+  background-size: 100% 60px, 100% 30px;
+}
+
+.kalender-spalte {
+  position: relative;
+  border-left: 1px solid var(--border);
+  cursor: copy;
+  min-width: 0;
+}
+.kalender-spalte.heute { background: rgba(249, 122, 31, 0.035); }
+.kalender-spalte.vergangen { background: rgba(38, 48, 43, 0.018); }
+
+/* Termin-Block */
+
+.termin-block {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 7px 6px 9px;
+  overflow: hidden;
+  background: linear-gradient(var(--farbe-hell), var(--farbe-hell)), #fff;
+  border-left: 4px solid var(--farbe);
+  border-radius: 8px 10px 10px 8px;
+  box-shadow: 0 1px 2px rgba(38, 48, 43, 0.08);
+  color: var(--ink);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: box-shadow 0.2s var(--weich), transform 0.2s var(--weich), opacity 0.2s;
+}
+.termin-block:hover { box-shadow: 0 4px 14px rgba(38, 48, 43, 0.14); z-index: 3; }
+.termin-block:focus-visible { outline: 3px solid var(--farbe-mittel); outline-offset: 1px; }
+.termin-block.vorbei { opacity: 0.72; }
+.termin-block.ueberlappt { box-shadow: 0 0 0 1.5px var(--danger); }
+.termin-block.zieht {
+  z-index: 10;
+  opacity: 0.95;
+  cursor: grabbing;
+  transform: scale(1.02);
+  box-shadow: 0 14px 34px rgba(38, 48, 43, 0.25);
+  transition: transform 0.2s var(--weich), box-shadow 0.2s var(--weich);
+}
+
+.termin-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.termin-zeit { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.termin-notiz {
+  font-size: 12px;
+  color: var(--ink);
+  opacity: 0.8;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.termin-block.kurz { flex-direction: row; align-items: baseline; gap: 6px; padding-top: 2px; }
+.termin-haken { color: var(--accent); font-size: 12px; }
+.termin-offen { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+
+.termin-griff {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.termin-griff::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 999px;
+  background: var(--farbe);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.termin-block:hover .termin-griff::after, .termin-block.zieht .termin-griff::after { opacity: 0.6; }
+@media (hover: none) { .termin-griff { height: 16px; } .termin-griff::after { opacity: 0.35; } }
+
+body.zieht, body.zieht * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+
+/* Wegzeit zwischen zwei Terminen */
+
+.wegmarke {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.wegmarke.band::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 50%;
+  border-left: 2px dotted currentColor;
+  opacity: 0.35;
+}
+.wegmarke.eng { height: 22px; justify-content: flex-end; z-index: 4; }
+
+.wegmarke-pille {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 3px rgba(38, 48, 43, 0.12);
+}
+.wegmarke.gut { color: var(--accent); }
+.wegmarke.knapp { color: #c26a12; }
+.wegmarke.zuKnapp, .wegmarke.ueberschneidung { color: var(--danger); }
+.wegmarke.zuKnapp .wegmarke-pille, .wegmarke.ueberschneidung .wegmarke-pille { background: #fdeceb; }
+
+.kalender-spalten:has(.kalender-spalte:nth-child(5)) .wegmarke-pille { font-size: 10.5px; padding: 1px 6px; }
+
+.jetzt-linie {
+  position: absolute;
+  left: -1px;
+  right: 0;
+  z-index: 5;
+  height: 2px;
+  background: var(--orange);
+  pointer-events: none;
+}
+.jetzt-linie::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.tipp { opacity: 0.8; }
+@media (hover: hover) { .tipp { display: none; } }
+
+/* --- Termin-Details --- */
+
+.details-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.details-liste li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
+.details-liste .symbol { margin-top: 3px; color: var(--muted); font-size: 18px; }
+.details-liste li.weg-zuKnapp, .details-liste li.weg-ueberschneidung { color: var(--danger); }
+.details-adresse { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.route-knopf {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(47, 111, 107, 0.1);
+  color: var(--accent-dark);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.details-info { white-space: pre-line; color: var(--ink); overflow-wrap: anywhere; }
+
+.erfassen-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(47, 111, 107, 0.07);
+}
+.erfassen-box p { margin: 0; font-size: 15px; }
+.erfassen-box .knopfreihe { justify-content: stretch; }
+.erfassen-box .knopfreihe button { flex: 1; }
+
+.erfasst-hinweis {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(47, 111, 107, 0.08);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.erfasst-hinweis .text-knopf { margin-left: auto; padding: 0; }
+
+.details-knoepfe { justify-content: space-between !important; }
+.details-knoepfe .ghost { display: inline-flex; align-items: center; gap: 6px; }
+
+.loesch-frage { display: flex; flex-direction: column; gap: 10px; }
+.loesch-frage > span { font-weight: 600; }
+
+/* --- Platz finden --- */
+
+.platzfinder { display: flex; flex-direction: column; gap: 18px; }
+.platz-optionen { display: flex; flex-direction: column; gap: 16px; }
+.adresse-felder { display: flex; flex-direction: column; gap: 12px; }
+
+.tage-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tag-knopf {
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tag-knopf.aktiv { background: var(--accent); border-color: var(--accent); color: #fff; }
+.zeitfenster { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; color: var(--muted); }
+.zeitfenster input { flex: 0 0 auto; width: 100px; padding: 8px 10px; font-size: 15px; }
+
+.vorschlaege { display: flex; flex-direction: column; gap: 10px; }
+.vorschlaege-titel { margin: 4px 0 0; font-size: 16px; }
+.vorschlag-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.vorschlag { display: flex; flex-direction: column; gap: 12px; padding: 14px; animation: einblenden 260ms ease; }
+.vorschlag.beste { box-shadow: 0 0 0 2px var(--accent), var(--schatten-hoch); }
+.vorschlag-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vorschlag-kopf > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vorschlag-kopf .primary { flex-shrink: 0; align-self: center; }
+.beste-marke {
+  align-self: flex-start;
+  margin-bottom: 2px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.vorschlag-zeit { font-size: 17px; }
+.vorschlag-text { display: inline; color: var(--muted); font-size: 14px; }
+.vorschlag-text .symbol { margin-right: 4px; }
+.vorschlag-text .warnung { color: #a3500f; }
+
+.mini-tag {
+  position: relative;
+  height: 30px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: rgba(38, 48, 43, 0.05);
+}
+.mini-block {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-left: 3px solid;
+  border-radius: 4px;
+}
+.mini-block.neu {
+  top: 2px;
+  bottom: 2px;
+  border: 2px dashed;
+  border-radius: 6px;
+}
+.mini-stunde {
+  position: absolute;
+  bottom: -16px;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* --- Meldung unten (mit Rückgängig) --- */
+
+.meldung {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: fit-content;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 14px 12px 18px;
+  border-radius: 16px;
+  background: #26302b;
+  color: #fff;
+  font-size: 15px;
+  box-shadow: 0 12px 32px rgba(38, 48, 43, 0.3);
+  animation: einblenden 220ms ease;
+}
+.meldung button {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  border-radius: 10px;
+  color: #9fe0d6;
+  font-weight: 600;
+}
+
+/* --- Einrichtungs-Hinweis --- */
+
+.einrichtung { display: flex; flex-direction: column; gap: 8px; }
+.einrichtung p { margin: 0; }
+
+/* --- Zeiterfassung: geplanten Termin übernehmen --- */
+
+.geplant-vorschlaege { display: flex; flex-wrap: wrap; gap: 8px; }
+.geplant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(47, 111, 107, 0.08);
+  border: 1px dashed rgba(47, 111, 107, 0.4);
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.geplant-chip.aktiv { border-style: solid; background: rgba(47, 111, 107, 0.14); }
+.geplant-titel { font-weight: 600; }
+.geplant-aktion { color: var(--accent); font-weight: 600; }
+
+@media (max-width: 480px) {
+  .kalender { --uhr-breite: 42px; }
+  .planung-titel h2 { font-size: 19px; }
+  .planung-steuerung { width: 100%; justify-content: space-between; }
+  .planung-aktionen > * { flex: 1; justify-content: center; }
+  .finder-knopf { font-size: 15px; }
+}
+
+.nur-klein { display: none; }
+
+@media (max-width: 640px) {
+  .nur-gross { display: none; }
+  .nur-klein { display: inline; }
+
+  /* Reihenfolge auf dem Handy: Kalender möglichst weit nach oben. */
+  .planung { gap: 12px; margin-top: 18px; }
+  .planung > * { order: 8; }
+  .planung > .planung-kopf { order: 0; }
+  .planung > .planung-aktionen { order: 1; }
+  .planung > .wochenstreifen { order: 2; }
+  .planung > .tagesbogen { order: 3; margin: 0; font-size: 14px; }
+  .planung > .kennzahlen { order: 4; }
+  .planung > .planung-warnung { order: 5; }
+  .planung > .error { order: 5; }
+  .planung > .kalender-huelle { order: 6; }
+  .planung > .offene-erfassung { order: 7; }
+
+  .planung-kopf { gap: 8px; }
+  .planung-aktionen { gap: 8px; flex-wrap: nowrap; }
+  .planung-aktionen .primary, .finder-knopf { padding: 10px 12px; font-size: 15px; }
+
+  .kennzahlen { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .kennzahl { padding: 8px 9px; border-radius: 12px; }
+  .kennzahl-wert { font-size: 15.5px; }
+  .kennzahl-titel { font-size: 11px; }
+
+  .planung-warnung { padding: 8px 12px; font-size: 14px; }
+  .kalender.ohne-kopf .kalender-scroll { max-height: max(420px, calc(100dvh - 120px)); }
+}
+
+.farbfeld { position: relative; display: grid; place-items: center; }
+.farbfeld.gewaehlt::after {
+  content: '';
+  width: 10px;
+  height: 6px;
+  margin-top: -3px;
+  border-left: 2.5px solid #fff;
+  border-bottom: 2.5px solid #fff;
+  transform: rotate(-45deg);
+}

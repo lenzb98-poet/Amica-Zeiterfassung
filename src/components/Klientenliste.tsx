@@ -4,6 +4,8 @@ import { STANDARD_LEISTUNG, type Anrede, type Klient } from '../lib/typen'
 import { formatiereEuro, formatiereKm, leseBetrag } from '../lib/format'
 import Klientenfoto from './Klientenfoto'
 import Aktionsmenue from './Aktionsmenue'
+import Farbwahl from './Farbwahl'
+import { freiesteFarbe, klientFarbe } from '../lib/farben'
 
 type Props = {
   onKlientOeffnen: (klient: Klient) => void
@@ -27,6 +29,7 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
   const [plz, setPlz] = useState('')
   const [ort, setOrt] = useState('')
   const [leistungsart, setLeistungsart] = useState(STANDARD_LEISTUNG)
+  const [farbe, setFarbe] = useState('')
   const [foto, setFoto] = useState<File | null>(null)
   const [fotoEntfernen, setFotoEntfernen] = useState(false)
   const [speichert, setSpeichert] = useState(false)
@@ -86,6 +89,7 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
     setPlz('')
     setOrt('')
     setLeistungsart(STANDARD_LEISTUNG)
+    setFarbe(freiesteFarbe(klienten))
     setFoto(null)
     setFotoEntfernen(false)
     setFormularOffen(true)
@@ -106,6 +110,7 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
     setPlz(klient.postal_code ?? '')
     setOrt(klient.city ?? '')
     setLeistungsart(klient.service_type)
+    setFarbe(klientFarbe(klient))
     setFoto(null)
     setFotoEntfernen(false)
     setFormularOffen(true)
@@ -142,7 +147,18 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
       postal_code: plz.trim() || null,
       city: ort.trim() || null,
       service_type: leistungsart.trim() || STANDARD_LEISTUNG,
+      color: farbe || null,
     }
+  }
+
+  /** Ohne Datenbank-Erweiterung gibt es die Spalte "color" noch nicht – dann ohne Farbe speichern. */
+  function ohneFarbe<T extends { color?: string | null }>(daten: T): Omit<T, 'color'> {
+    const { color: _farbe, ...rest } = daten
+    return rest
+  }
+
+  function farbSpalteFehlt(error: { message?: string; code?: string } | null): boolean {
+    return !!error && (error.code === 'PGRST204' || /color/.test(error.message ?? ''))
   }
 
   async function klientAnlegen(event: FormEvent) {
@@ -163,7 +179,10 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
       }
     }
 
-    const { error } = await supabase.from('clients').insert({ ...stammdaten(), photo_path: fotoPfad })
+    let { error } = await supabase.from('clients').insert({ ...stammdaten(), photo_path: fotoPfad })
+    if (farbSpalteFehlt(error)) {
+      ;({ error } = await supabase.from('clients').insert({ ...ohneFarbe(stammdaten()), photo_path: fotoPfad }))
+    }
 
     if (error) {
       setFehler('Der Klient konnte nicht gespeichert werden.')
@@ -197,10 +216,16 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
       fotoPfad = null
     }
 
-    const { error } = await supabase
+    let { error } = await supabase
       .from('clients')
       .update({ ...stammdaten(), photo_path: fotoPfad })
       .eq('id', bearbeiteterKlient.id)
+    if (farbSpalteFehlt(error)) {
+      ;({ error } = await supabase
+        .from('clients')
+        .update({ ...ohneFarbe(stammdaten()), photo_path: fotoPfad })
+        .eq('id', bearbeiteterKlient.id))
+    }
 
     if (error) {
       setFehler('Der Klient konnte nicht gespeichert werden.')
@@ -278,6 +303,11 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
                 required
               />
             </label>
+          </div>
+
+          <div className="field">
+            Farbe im Kalender
+            <Farbwahl wert={farbe} onWahl={setFarbe} />
           </div>
 
           <label className="field">
@@ -427,7 +457,7 @@ export default function Klientenliste({ onKlientOeffnen }: Props) {
                 className="klient-knopf"
                 onClick={() => onKlientOeffnen(klient)}
               >
-                <Klientenfoto pfad={klient.photo_path} name={klient.name} />
+                <Klientenfoto pfad={klient.photo_path} name={klient.name} farbe={klientFarbe(klient)} />
                 <span className="klient-text">
                   <span className="klient-name">{klient.name}</span>
                   {(klient.hourly_rate !== null || klient.distance_km !== null) && (

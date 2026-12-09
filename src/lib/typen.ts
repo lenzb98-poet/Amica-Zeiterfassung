@@ -18,6 +18,8 @@ export type Klient = {
   service_type: string
   /** Einfache Strecke von zu Hause, in km. */
   distance_km: number | null
+  /** Farbe im Kalender, z. B. "#2f6f6b"; fehlt vor der Datenbank-Erweiterung. */
+  color?: string | null
   created_at: string
 }
 

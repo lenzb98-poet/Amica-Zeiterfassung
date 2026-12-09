@@ -63,12 +63,41 @@ Konto existiert.
   unterschreibt (Pointer Events, funktioniert mit Finger, Stift und Maus)
 - Einträge sind nach Monat gruppiert, je Monat mit Stundensumme
 
+**Planung — Kalender für Termine**
+- Wochen- und Tagesansicht wie in einem Kalender, jeder Klient in seiner
+  eigenen Farbe (Farbe wird beim Klienten gewählt)
+- Freie Stelle antippen → neuer Termin; Termin gedrückt halten und ziehen
+  verschiebt ihn (auch auf einen anderen Tag), unten am Termin ziehen ändert
+  die Dauer; „Rückgängig“ in der Meldung
+- Wiederkehrende Termine (jede Woche, alle 2 oder 4 Wochen); Änderungen und
+  Löschen wahlweise nur für einen oder für alle folgenden Termine
+- Wegzeit zwischen zwei Terminen wird direkt im Kalender angezeigt: grün =
+  genug Zeit, orange = knapp, rot = reicht nicht
+- Beim Anlegen prüft „Passt das?“ sofort die Wege vorher und nachher
+- „Wo passt ein neuer Termin?“ schlägt für einen Klienten oder eine neue
+  Anfrage (nur Adresse) die Plätze mit dem geringsten Umweg vor
+- Kennzahlen je Woche/Tag: Stunden, voraussichtlicher Umsatz, Fahrzeit und km
+- Vergangene Termine lassen sich mit einem Tipp (mit oder ohne Unterschrift)
+  als Zeit erfassen und landen so in der nächsten Rechnung; in der
+  Zeiterfassung erscheint ein heute geplanter Termin zum Übernehmen
+
+Die Wegzeiten sind Schätzungen: Adressen werden einmalig über
+OpenStreetMap (Nominatim) in Koordinaten umgewandelt und auf dem Gerät
+gemerkt — gesendet wird nur Straße, PLZ und Ort, kein Name. Gerechnet wird
+mit Luftlinie × 1,35 bei ca. 22 km/h Stadtverkehr plus 5 Minuten zum Parken.
+Startpunkt ist die Firmenadresse aus `src/lib/firma.ts`.
+
+**Einrichtung:** einmalig `supabase/migrations/20261209_planung.sql` im
+SQL-Editor von Supabase ausführen. Bis dahin zeigt der Reiter „Planung“ einen
+Hinweis, alles andere funktioniert unverändert.
+
 ## Datenmodell
 
 | Tabelle | Zweck |
 | --- | --- |
 | `clients` | Klienten: Name, Informationen, Pfad zum Foto |
 | `time_entries` | Zeiteinträge je Klient inkl. Notiz und Unterschrift |
+| `appointments` | Geplante Termine, optional als Serie, verknüpft mit dem erfassten Zeiteintrag |
 
 Beide Tabellen haben Row Level Security: nur angemeldete Zugriffe sind
 erlaubt, anonyme sehen nichts.

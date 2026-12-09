@@ -13,6 +13,8 @@ import {
 import Klientenfoto from './Klientenfoto'
 import Unterschriftsfeld from './Unterschriftsfeld'
 import Aktionsmenue from './Aktionsmenue'
+import { klientFarbe } from '../lib/farben'
+import type { Termin } from '../lib/planung'
 
 type Props = {
   klient: Klient
@@ -33,11 +35,41 @@ export default function Klientenseite({ klient, onZurueck }: Props) {
   const [speichert, setSpeichert] = useState(false)
   const [bearbeiteterEintrag, setBearbeiteterEintrag] = useState<Zeiteintrag | null>(null)
   const formularRef = useRef<HTMLFormElement>(null)
+  const [geplante, setGeplante] = useState<Termin[]>([])
+  const [ausTermin, setAusTermin] = useState<string | null>(null)
 
   useEffect(() => {
     ladeEintraege()
+    ladeGeplante()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klient.id])
+
+  /** Geplante Termine (Reiter "Planung") von heute und gestern, die noch nicht erfasst sind. */
+  async function ladeGeplante() {
+    const heute = heuteIso()
+    const gestern = new Date()
+    gestern.setDate(gestern.getDate() - 1)
+    const { data, error } = await supabase
+      .from('appointments')
+      .select('*')
+      .eq('client_id', klient.id)
+      .is('time_entry_id', null)
+      .gte('date', gestern.toLocaleDateString('sv-SE'))
+      .lte('date', heute)
+      .order('date')
+      .order('start_time')
+    // Ohne Planungs-Tabelle einfach nichts anzeigen.
+    setGeplante(error ? [] : ((data ?? []) as Termin[]))
+  }
+
+  function terminUebernehmen(t: Termin) {
+    setBearbeiteterEintrag(null)
+    setDatum(t.date)
+    setStart(t.start_time.slice(0, 5))
+    setEnde(t.end_time.slice(0, 5))
+    if (t.note) setNotiz(t.note)
+    setAusTermin(t.id)
+  }
 
   async function ladeEintraege() {
     setLaedt(true)
@@ -67,6 +99,7 @@ export default function Klientenseite({ klient, onZurueck }: Props) {
     setUnterschrift(null)
     setDatum(heuteIso())
     setBearbeiteterEintrag(null)
+    setAusTermin(null)
   }
 
   function eintragBearbeiten(eintrag: Zeiteintrag) {
@@ -94,14 +127,20 @@ export default function Klientenseite({ klient, onZurueck }: Props) {
       note: notiz.trim() || null,
       signature: unterschrift,
     }
-    const { error } = bearbeiteterEintrag
-      ? await supabase.from('time_entries').update(daten).eq('id', bearbeiteterEintrag.id)
-      : await supabase.from('time_entries').insert({ ...daten, client_id: klient.id })
+    const { data: gespeichert, error } = bearbeiteterEintrag
+      ? await supabase.from('time_entries').update(daten).eq('id', bearbeiteterEintrag.id).select('id')
+      : await supabase.from('time_entries').insert({ ...daten, client_id: klient.id }).select('id')
 
     if (error) {
       setFehler('Der Eintrag konnte nicht gespeichert werden.')
       setSpeichert(false)
       return
+    }
+
+    // Termin aus der Planung als erfasst markieren.
+    if (ausTermin && !bearbeiteterEintrag && gespeichert?.[0]) {
+      await supabase.from('appointments').update({ time_entry_id: gespeichert[0].id }).eq('id', ausTermin)
+      await ladeGeplante()
     }
 
     formularLeeren()
@@ -131,7 +170,7 @@ export default function Klientenseite({ klient, onZurueck }: Props) {
       </button>
 
       <header className="klient-kopf">
-        <Klientenfoto pfad={klient.photo_path} name={klient.name} />
+        <Klientenfoto pfad={klient.photo_path} name={klient.name} farbe={klientFarbe(klient)} />
         <div>
           <h2>{klient.name}</h2>
           {klient.hourly_rate !== null && (
@@ -149,6 +188,27 @@ export default function Klientenseite({ klient, onZurueck }: Props) {
 
       <form className="karte formular" onSubmit={eintragSpeichern} ref={formularRef}>
         <h3>{bearbeiteterEintrag ? 'Eintrag bearbeiten' : 'Zeit eintragen'}</h3>
+
+        {!bearbeiteterEintrag && geplante.length > 0 && (
+          <div className="geplant-vorschlaege">
+            {geplante.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`geplant-chip${ausTermin === t.id ? ' aktiv' : ''}`}
+                onClick={() => terminUebernehmen(t)}
+              >
+                <span className="geplant-titel">
+                  {t.date === heuteIso() ? 'Heute geplant' : 'Gestern geplant'}
+                </span>
+                <span>
+                  {t.start_time.slice(0, 5)} – {t.end_time.slice(0, 5)}
+                </span>
+                <span className="geplant-aktion">{ausTermin === t.id ? 'übernommen ✓' : 'übernehmen'}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <label className="field">
           Datum

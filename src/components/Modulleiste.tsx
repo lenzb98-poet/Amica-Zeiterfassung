@@ -1,4 +1,4 @@
-export type Modul = 'zeiterfassung' | 'rechnungen' | 'steuern'
+export type Modul = 'zeiterfassung' | 'planung' | 'rechnungen' | 'steuern'
 
 type Props = {
   aktiv: Modul
@@ -7,6 +7,7 @@ type Props = {
 
 const MODULE: { id: Modul; titel: string }[] = [
   { id: 'zeiterfassung', titel: 'Zeiterfassung' },
+  { id: 'planung', titel: 'Planung' },
   { id: 'rechnungen', titel: 'Rechnungen' },
   { id: 'steuern', titel: 'Steuern' },
 ]

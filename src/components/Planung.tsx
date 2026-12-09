@@ -145,7 +145,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
       arbeit: liste.reduce((s, p) => s + p.arbeitsMinuten, 0),
       wegMin: liste.reduce((s, p) => s + p.wegMinuten, 0),
       wegKm: liste.reduce((s, p) => s + p.wegKm, 0),
-      probleme: liste.reduce((s, p) => s + p.probleme, 0),
       umsatz,
       umsatzVollstaendig,
     }
@@ -344,13 +343,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
         </div>
       </div>
 
-      {bilanz.probleme > 0 && (
-        <p className="planung-warnung" role="status">
-          {bilanz.probleme === 1
-            ? 'An einer Stelle reicht die Zeit für den Weg nicht – rot markiert.'
-            : `An ${bilanz.probleme} Stellen reicht die Zeit für den Weg nicht – rot markiert.`}
-        </p>
-      )}
 
       {offene.length > 0 && (
         <div className="karte offene-erfassung">

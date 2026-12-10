@@ -27,6 +27,9 @@ type OffenerPosten = {
   fehlt: string[]
 }
 
+/** So viele der neuesten Rechnungen sind sofort sichtbar, der Rest klappt auf. */
+const SICHTBARE_RECHNUNGEN = 4
+
 export default function Rechnungen() {
   const [monat, setMonat] = useState(vormonat)
   const [klienten, setKlienten] = useState<Klient[]>([])
@@ -37,6 +40,7 @@ export default function Rechnungen() {
   const [erstelltGerade, setErstelltGerade] = useState<string | null>(null)
   const [offeneRechnung, setOffeneRechnung] = useState<Rechnung | null>(null)
   const [nachtragenOffen, setNachtragenOffen] = useState(false)
+  const [alleRechnungen, setAlleRechnungen] = useState(false)
 
   const schliessen = useZurueckWisch(
     offeneRechnung !== null,
@@ -241,7 +245,7 @@ export default function Rechnungen() {
         <p className="hinweis">Noch keine Rechnungen erstellt.</p>
       ) : (
         <ul className="klientenliste">
-          {rechnungen.map((rechnung) => (
+          {(alleRechnungen ? rechnungen : rechnungen.slice(0, SICHTBARE_RECHNUNGEN)).map((rechnung) => (
             <li key={rechnung.id} className="karte rechnung-karte">
               <button
                 type="button"
@@ -266,6 +270,19 @@ export default function Rechnungen() {
             </li>
           ))}
         </ul>
+      )}
+
+      {rechnungen.length > SICHTBARE_RECHNUNGEN && (
+        <button
+          type="button"
+          className="ghost mehr-knopf"
+          aria-expanded={alleRechnungen}
+          onClick={() => setAlleRechnungen((offen) => !offen)}
+        >
+          {alleRechnungen
+            ? 'Weniger anzeigen'
+            : `Alle ${rechnungen.length} Rechnungen anzeigen (${rechnungen.length - SICHTBARE_RECHNUNGEN} weitere)`}
+        </button>
       )}
 
       <div className="karte formular">

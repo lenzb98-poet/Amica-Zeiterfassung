@@ -12,13 +12,11 @@ import {
   verteileSpalten,
   wochentagIndex,
   zeitText,
-  wegText,
   type Luecke,
   type Termin,
-  type Wegrechner,
 } from '../lib/planung'
-import { formatiereStunden } from '../lib/format'
-import { RadSymbol } from './Symbole'
+import { formatiereDauer, formatiereStunden } from '../lib/format'
+import { UhrSymbol } from './Symbole'
 
 const PX = 1 // Pixel pro Minute
 const RASTER = 15
@@ -28,7 +26,6 @@ type Props = {
   tage: string[]
   termine: Termin[]
   klienten: Map<string, Klient>
-  weg: Wegrechner
   heute: string
   zeigeKopf: boolean
   /** Erst wenn die Termine dieser Tage geladen sind, wird zur passenden Uhrzeit gescrollt. */
@@ -62,7 +59,6 @@ export default function Kalenderraster({
   tage,
   termine,
   klienten,
-  weg,
   heute,
   zeigeKopf,
   bereit,
@@ -130,9 +126,9 @@ export default function Kalenderraster({
 
   const plaene = useMemo(() => {
     const karte = new Map<string, ReturnType<typeof erstelleTagesplan>>()
-    for (const [d, liste] of termineJeTag) karte.set(d, erstelleTagesplan(liste, weg))
+    for (const [d, liste] of termineJeTag) karte.set(d, erstelleTagesplan(liste))
     return karte
-  }, [termineJeTag, weg])
+  }, [termineJeTag])
 
   /* ----- Ziehen & Ablegen ----- */
 
@@ -300,7 +296,7 @@ export default function Kalenderraster({
                 <span className="kopf-zahl">{datumVon(d).getDate()}</span>
                 <span className="kopf-summe">
                   {plan && plan.termine.length > 0 ? `${formatiereStunden(plan.arbeitsMinuten)} Std` : ' '}
-                  {plan && plan.probleme > 0 && <span className="kopf-warnung" title="Zu wenig Wegzeit" />}
+                  {plan && plan.probleme > 0 && <span className="kopf-warnung" title="Termine überschneiden sich" />}
                 </span>
               </div>
             )
@@ -413,36 +409,23 @@ export default function Kalenderraster({
 }
 
 function Wegmarke({ luecke, vonMin }: { luecke: Luecke; vonMin: number }) {
-  const { frei, weg, status } = luecke
-  const text =
-    status === 'ueberschneidung'
-      ? 'Überschneidung'
-      : status === 'zuKnapp'
-        ? `${wegText(weg)} · nur ${frei} frei`
-        : wegText(weg)
+  const { frei, status } = luecke
+  const text = status === 'ueberschneidung' ? 'Überschneidung' : `${formatiereDauer(frei)} frei`
 
   if (frei >= 24) {
     return (
-      <div
-        className={`wegmarke band ${status}`}
-        style={{ top: (terminEnde(luecke.vor) - vonMin) * PX, height: frei * PX }}
-        title={`${weg.km.toLocaleString('de-DE')} km`}
-      >
+      <div className={`wegmarke band ${status}`} style={{ top: (terminEnde(luecke.vor) - vonMin) * PX, height: frei * PX }}>
         <span className="wegmarke-pille">
-          <RadSymbol />
+          <UhrSymbol />
           {text}
         </span>
       </div>
     )
   }
   return (
-    <div
-      className={`wegmarke eng ${status}`}
-      style={{ top: (terminStart(luecke.nach) - vonMin) * PX - 11 }}
-      title={`${weg.km.toLocaleString('de-DE')} km`}
-    >
+    <div className={`wegmarke eng ${status}`} style={{ top: (terminStart(luecke.nach) - vonMin) * PX - 11 }}>
       <span className="wegmarke-pille">
-        <RadSymbol />
+        <UhrSymbol />
         {text}
       </span>
     </div>

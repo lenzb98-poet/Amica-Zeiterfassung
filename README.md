@@ -71,17 +71,19 @@ Konto existiert.
   die Dauer; „Rückgängig“ in der Meldung
 - Wiederkehrende Termine (jede Woche, alle 2 oder 4 Wochen); Änderungen und
   Löschen wahlweise nur für einen oder für alle folgenden Termine
-- Wegzeit zwischen zwei Terminen wird direkt im Kalender angezeigt: grün =
-  genug Zeit, orange = knapp, rot = reicht nicht
-- Beim Anlegen prüft „Passt das?“ sofort die Wege vorher und nachher
+- Zwischen zwei Terminen steht direkt im Kalender, wie viel Zeit frei ist
+  (z. B. „1 Std. 15 Min. frei“); eine Überschneidung wird rot markiert
+- Beim Anlegen zeigt das Fenster sofort den Zwischenraum zum Termin davor
+  und danach
 - „Wo passt ein neuer Termin?“ schlägt für einen Klienten oder eine neue
-  Anfrage (nur Adresse) die Plätze mit dem geringsten Umweg vor
-- Kennzahlen je Woche/Tag: Stunden, voraussichtlicher Umsatz, Fahrzeit und km
+  Anfrage (nur Adresse) Plätze mit geringem Umweg vor und rechnet dafür
+  die Fahrzeit grob mit
+- Kennzahlen je Woche/Tag: Stunden, voraussichtlicher Umsatz, Zwischenraum
 - Vergangene Termine lassen sich mit einem Tipp (mit oder ohne Unterschrift)
   als Zeit erfassen und landen so in der nächsten Rechnung; in der
   Zeiterfassung erscheint ein heute geplanter Termin zum Übernehmen
 
-Die Wegzeiten sind Schätzungen: Adressen werden einmalig über
+Nur die Platzsuche schätzt Wegzeiten: Adressen werden einmalig über
 OpenStreetMap (Nominatim) in Koordinaten umgewandelt und auf dem Gerät
 gemerkt — gesendet wird nur Straße, PLZ und Ort, kein Name. Gerechnet wird
 fürs **Fahrrad**: Luftlinie × 1,3 bei ca. 15 km/h plus 2 Minuten zum

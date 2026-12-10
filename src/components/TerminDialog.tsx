@@ -12,11 +12,9 @@ import {
   terminDauer,
   terminEnde,
   terminStart,
-  wegText,
   zeitText,
   type Luecke,
   type Termin,
-  type Wegrechner,
 } from '../lib/planung'
 import {
   ladeTermine,
@@ -28,7 +26,7 @@ import {
 } from '../lib/termine'
 import Blatt from './Blatt'
 import KlientenWahl from './KlientenWahl'
-import { RadSymbol, OrtSymbol, WiederholenSymbol } from './Symbole'
+import { OrtSymbol, UhrSymbol, WiederholenSymbol } from './Symbole'
 
 export type TerminVorlage = {
   client_id?: string
@@ -42,7 +40,6 @@ type Props = {
   klienten: Klient[]
   /** Bekannte Termine, um die übliche Dauer je Klient vorzuschlagen. */
   bekannte: Termin[]
-  weg: Wegrechner
   vorlage?: TerminVorlage
   termin?: Termin
   onGespeichert: () => void
@@ -63,7 +60,7 @@ function dauerText(min: number): string {
   return formatiereDauer(min)
 }
 
-export default function TerminDialog({ klienten, bekannte, weg, vorlage, termin, onGespeichert, onSchliessen }: Props) {
+export default function TerminDialog({ klienten, bekannte, vorlage, termin, onGespeichert, onSchliessen }: Props) {
   const bearbeiten = !!termin
   const [clientId, setClientId] = useState<string | null>(termin?.client_id ?? vorlage?.client_id ?? null)
   const [datum, setDatum] = useState(termin?.date ?? vorlage?.date ?? '')
@@ -136,14 +133,14 @@ export default function TerminDialog({ klienten, bekannte, weg, vorlage, termin,
         created_at: '',
       }
       const tag = umfeld.filter((t) => t.date === d && t.id !== termin?.id)
-      const plan = erstelleTagesplan([...tag, neu], weg)
+      const plan = erstelleTagesplan([...tag, neu])
       const vorher = plan.luecken.find((l) => l.nach.id === '__neu__') ?? null
       const nachher = plan.luecken.find((l) => l.vor.id === '__neu__') ?? null
-      const schlecht = [vorher, nachher].some((l) => l && (l.status === 'zuKnapp' || l.status === 'ueberschneidung'))
+      const schlecht = [vorher, nachher].some((l) => l?.status === 'ueberschneidung')
       return { datum: d, plan, vorher, nachher, schlecht, erster: plan.termine[0]?.id === '__neu__' }
     })
     return ergebnisse
-  }, [umfeld, gueltig, clientId, startMin, endeMin, serienDaten, weg, termin?.id])
+  }, [umfeld, gueltig, clientId, startMin, endeMin, serienDaten, termin?.id])
 
   async function speichern(e: FormEvent) {
     e.preventDefault()
@@ -350,7 +347,7 @@ function Pruefung({ ergebnisse, klienten, serie }: { ergebnisse: Ergebnis[] | nu
   if (!ergebnisse) {
     return (
       <div className="pruefung leer" aria-live="polite">
-        Wähle Klient und Uhrzeit – dann siehst du hier, ob die Wege passen.
+        Wähle Klient und Uhrzeit – dann siehst du hier den Zwischenraum zu den anderen Terminen.
       </div>
     )
   }
@@ -362,11 +359,11 @@ function Pruefung({ ergebnisse, klienten, serie }: { ergebnisse: Ergebnis[] | nu
     return (
       <div className={`pruefung ${schlechte.length ? 'warnung' : 'gut'}`} aria-live="polite">
         {schlechte.length === 0 ? (
-          <strong>Passt an allen {ergebnisse.length} Terminen – genug Zeit für die Wege.</strong>
+          <strong>Keine Überschneidung an allen {ergebnisse.length} Terminen.</strong>
         ) : (
           <>
             <strong>
-              An {schlechte.length} von {ergebnisse.length} Tagen wird es eng:
+              An {schlechte.length} von {ergebnisse.length} Tagen überschneidet sich der Termin:
             </strong>
             <ul>
               {schlechte.slice(0, 4).map((e) => (
@@ -386,63 +383,50 @@ function Pruefung({ ergebnisse, klienten, serie }: { ergebnisse: Ergebnis[] | nu
   return (
     <div className={`pruefung ${e.schlecht ? 'warnung' : 'gut'}`} aria-live="polite">
       <ul className="pruefung-wege">
-        {e.erster ? (
-          <li>
-            <RadSymbol />
-            <span>
-              Erster Termin des Tages · {wegText(e.plan.anfahrt)} von zu Hause
-            </span>
-          </li>
+        {e.vorher ? (
+          <ZwischenZeile luecke={e.vorher} richtung="vorher" name={name(e.vorher.vor.client_id)} />
         ) : (
-          e.vorher && <WegZeile luecke={e.vorher} richtung="vorher" name={name(e.vorher.vor.client_id)} />
+          <li>
+            <UhrSymbol />
+            <span>Erster Termin des Tages</span>
+          </li>
         )}
         {e.nachher ? (
-          <WegZeile luecke={e.nachher} richtung="nachher" name={name(e.nachher.nach.client_id)} />
+          <ZwischenZeile luecke={e.nachher} richtung="nachher" name={name(e.nachher.nach.client_id)} />
         ) : (
           <li>
-            <RadSymbol />
-            <span>Letzter Termin · {wegText(e.plan.heimweg)} nach Hause</span>
+            <UhrSymbol />
+            <span>Letzter Termin des Tages</span>
           </li>
         )}
       </ul>
       <p className="pruefung-bilanz">
         Der Tag danach: {formatiereStunden(e.plan.arbeitsMinuten)} Std bei Klienten ·{' '}
-        {formatiereStunden(e.plan.wegMinuten)} Std unterwegs
+        {formatiereDauer(e.plan.zwischenMinuten)} Zwischenraum
       </p>
     </div>
   )
 }
 
-
-function WegZeile({ luecke, richtung, name }: { luecke: Luecke; richtung: 'vorher' | 'nachher'; name: string }) {
-  const { status, frei, weg } = luecke
+function ZwischenZeile({ luecke, richtung, name }: { luecke: Luecke; richtung: 'vorher' | 'nachher'; name: string }) {
+  const { status, frei } = luecke
   const wann =
     richtung === 'vorher'
       ? `Vorher ${name} bis ${zeitText(terminEnde(luecke.vor))}`
       : `Danach ${name} ab ${zeitText(terminStart(luecke.nach))}`
-  const bewertung =
-    status === 'ueberschneidung'
-      ? 'überschneidet sich!'
-      : status === 'zuKnapp'
-        ? `${wegText(weg)} Rad, aber nur ${frei} Min Zeit`
-        : status === 'knapp'
-          ? `${wegText(weg)} Rad – knapp, ${frei} Min Zeit`
-          : `${wegText(weg)} Rad, ${frei} Min Zeit`
   return (
     <li className={status}>
-      <RadSymbol />
+      <UhrSymbol />
       <span>
-        {wann} · {bewertung}
+        {wann} · {status === 'ueberschneidung' ? 'überschneidet sich!' : `${formatiereDauer(frei)} Zwischenraum`}
       </span>
     </li>
   )
 }
 
 function beschreibeProblem(e: Ergebnis, name: (id: string) => string): string {
-  const l = [e.vorher, e.nachher].find((x) => x && (x.status === 'zuKnapp' || x.status === 'ueberschneidung'))
-  if (!l) return 'eng'
+  const l = [e.vorher, e.nachher].find((x) => x?.status === 'ueberschneidung')
+  if (!l) return 'Überschneidung'
   const andere = l.vor.id === '__neu__' ? l.nach : l.vor
-  return l.status === 'ueberschneidung'
-    ? `überschneidet sich mit ${name(andere.client_id)}`
-    : `nur ${l.frei} Min bis ${name(andere.client_id)}, Rad ${wegText(l.weg)}`
+  return `überschneidet sich mit ${name(andere.client_id)}`
 }

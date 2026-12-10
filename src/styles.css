@@ -1107,10 +1107,8 @@ select {
 .pruefung ul { margin: 6px 0 0; padding-left: 18px; }
 .pruefung-wege { list-style: none; padding: 0 !important; margin: 0 !important; display: flex; flex-direction: column; gap: 6px; }
 .pruefung-wege li { display: flex; gap: 8px; align-items: flex-start; }
-.pruefung-wege .symbol { margin-top: 3px; color: var(--accent); }
-.pruefung-wege li.knapp .symbol { color: #c26a12; }
-.pruefung-wege li.zuKnapp, .pruefung-wege li.ueberschneidung { color: var(--danger); }
-.pruefung-wege li.zuKnapp .symbol, .pruefung-wege li.ueberschneidung .symbol { color: var(--danger); }
+.pruefung-wege .symbol { margin-top: 3px; color: var(--muted); }
+.pruefung-wege li.ueberschneidung, .pruefung-wege li.ueberschneidung .symbol { color: var(--danger); }
 .pruefung-bilanz { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 
 /* --- Kopf der Planung --- */
@@ -1499,10 +1497,9 @@ body.zieht, body.zieht * { cursor: grabbing !important; user-select: none !impor
   text-overflow: ellipsis;
   box-shadow: 0 1px 3px rgba(38, 48, 43, 0.12);
 }
-.wegmarke.gut { color: var(--accent); }
-.wegmarke.knapp { color: #c26a12; }
-.wegmarke.zuKnapp, .wegmarke.ueberschneidung { color: var(--danger); }
-.wegmarke.zuKnapp .wegmarke-pille, .wegmarke.ueberschneidung .wegmarke-pille { background: #fdeceb; }
+.wegmarke.gut { color: var(--muted); }
+.wegmarke.ueberschneidung { color: var(--danger); }
+.wegmarke.ueberschneidung .wegmarke-pille { background: #fdeceb; }
 
 .kalender-spalten:has(.kalender-spalte:nth-child(5)) .wegmarke-pille { font-size: 10.5px; padding: 1px 6px; }
 
@@ -1541,7 +1538,7 @@ body.zieht, body.zieht * { cursor: grabbing !important; user-select: none !impor
 }
 .details-liste li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
 .details-liste .symbol { margin-top: 3px; color: var(--muted); font-size: 18px; }
-.details-liste li.weg-zuKnapp, .details-liste li.weg-ueberschneidung { color: var(--danger); }
+.details-liste li.weg-ueberschneidung { color: var(--danger); }
 .details-adresse { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
 .route-knopf {
   padding: 4px 12px;

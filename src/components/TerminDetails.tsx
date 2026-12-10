@@ -11,7 +11,6 @@ import {
   terminDauer,
   terminEnde,
   terminStart,
-  wegText,
   zeitText,
   type Tagesplan,
   type Termin,
@@ -19,7 +18,7 @@ import {
 import { terminLoeschen, zeitAusTerminErfassen, type Umfang } from '../lib/termine'
 import Blatt from './Blatt'
 import Unterschriftsfeld from './Unterschriftsfeld'
-import { RadSymbol, HakenSymbol, InfoSymbol, OrtSymbol, StiftSymbol, UhrSymbol, WiederholenSymbol } from './Symbole'
+import { HakenSymbol, InfoSymbol, OrtSymbol, StiftSymbol, UhrSymbol, WiederholenSymbol } from './Symbole'
 
 type Props = {
   termin: Termin
@@ -52,7 +51,6 @@ export default function TerminDetails({
   const dauer = terminDauer(termin)
   const heuteOderFrueher = termin.date <= isoVon(new Date()) || istVorbei(termin)
   const vorher = plan?.luecken.find((l) => l.nach.id === termin.id)
-  const istErster = plan?.termine[0]?.id === termin.id
 
   async function erfassen(unterschrift: string | null) {
     setArbeitet(true)
@@ -150,20 +148,13 @@ export default function TerminDetails({
             </li>
           )}
 
-          {(vorher || istErster) && (
-            <li className={vorher ? `weg-${vorher.status}` : undefined}>
-              <RadSymbol />
+          {vorher && (
+            <li className={vorher.status === 'ueberschneidung' ? 'weg-ueberschneidung' : undefined}>
+              <UhrSymbol />
               <span>
-                {vorher
-                  ? `${wegText(vorher.weg)} mit dem Rad von ${klientName(vorher.vor.client_id)}` +
-                    (vorher.status === 'ueberschneidung'
-                      ? ' – überschneidet sich!'
-                      : vorher.status === 'zuKnapp'
-                        ? ` – nur ${vorher.frei} Min Zeit!`
-                        : ` · ${vorher.frei} Min Zeit`)
-                  : plan?.anfahrt
-                    ? `${wegText(plan.anfahrt)} mit dem Rad von zu Hause · los um ${zeitText(terminStart(termin) - plan.anfahrt.minuten)}`
-                    : null}
+                {vorher.status === 'ueberschneidung'
+                  ? `Überschneidet sich mit ${klientName(vorher.vor.client_id)}`
+                  : `${formatiereDauer(vorher.frei)} Zwischenraum nach ${klientName(vorher.vor.client_id)} (bis ${zeitText(terminEnde(vorher.vor))})`}
               </span>
             </li>
           )}

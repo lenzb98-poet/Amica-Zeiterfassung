@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Klient } from '../lib/typen'
 import { klientFarbe } from '../lib/farben'
-import { formatiereEuro, formatiereKm, formatiereStunden } from '../lib/format'
+import { formatiereEuro, formatiereStunden } from '../lib/format'
 import {
   WOCHENTAGE_KURZ,
   datumVon,
@@ -25,7 +25,6 @@ import {
   type Termin,
 } from '../lib/planung'
 import { ladeTermine, tabelleFehlt, zeitAusTerminErfassen } from '../lib/termine'
-import { useWege } from '../lib/useWege'
 import Kalenderraster from './Kalenderraster'
 import TerminDialog, { type TerminVorlage } from './TerminDialog'
 import TerminDetails from './TerminDetails'
@@ -120,13 +119,12 @@ export default function Planung({ onKlientOeffnen }: Props) {
 
   const klientenKarte = useMemo(() => new Map(klienten.map((k) => [k.id, k])), [klienten])
   const klientName = useCallback((id: string) => klientenKarte.get(id)?.name ?? 'Unbekannt', [klientenKarte])
-  const weg = useWege(klienten)
 
   const plaene = useMemo(() => {
     const karte = new Map<string, Tagesplan>()
-    for (const d of tage) karte.set(d, erstelleTagesplan(termine.filter((t) => t.date === d), weg))
+    for (const d of tage) karte.set(d, erstelleTagesplan(termine.filter((t) => t.date === d)))
     return karte
-  }, [tage, termine, weg])
+  }, [tage, termine])
 
   const sichtbareTage = ansicht === 'woche' ? tage : [datum]
   const bilanz = useMemo(() => {
@@ -143,8 +141,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
     return {
       anzahl: liste.reduce((s, p) => s + p.termine.length, 0),
       arbeit: liste.reduce((s, p) => s + p.arbeitsMinuten, 0),
-      wegMin: liste.reduce((s, p) => s + p.wegMinuten, 0),
-      wegKm: liste.reduce((s, p) => s + p.wegKm, 0),
+      zwischen: liste.reduce((s, p) => s + p.zwischenMinuten, 0),
       umsatz,
       umsatzVollstaendig,
     }
@@ -247,13 +244,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
   }
 
   const tagPlan = plaene.get(datum)
-  const feierabend =
-    tagPlan && tagPlan.termine.length && tagPlan.heimweg
-      ? terminEnde(tagPlan.termine[tagPlan.termine.length - 1]) + tagPlan.heimweg.minuten
-      : null
-  const losGehts =
-    tagPlan && tagPlan.termine.length && tagPlan.anfahrt ? terminStart(tagPlan.termine[0]) - tagPlan.anfahrt.minuten : null
-
   return (
     <section className="seite planung">
       <header className="planung-kopf">
@@ -338,8 +328,8 @@ export default function Planung({ onKlientOeffnen }: Props) {
           <span className="kennzahl-titel">voraussichtlich</span>
         </div>
         <div className="kennzahl">
-          <span className="kennzahl-wert">{formatiereStunden(bilanz.wegMin)}</span>
-          <span className="kennzahl-titel">Std unterwegs · {formatiereKm(Math.round(bilanz.wegKm))}</span>
+          <span className="kennzahl-wert">{formatiereStunden(bilanz.zwischen)}</span>
+          <span className="kennzahl-titel">Std Zwischenraum</span>
         </div>
       </div>
 
@@ -411,10 +401,10 @@ export default function Planung({ onKlientOeffnen }: Props) {
               )
             })}
           </div>
-          {tagPlan && tagPlan.termine.length > 0 && losGehts !== null && feierabend !== null && (
+          {tagPlan && tagPlan.termine.length > 0 && (
             <p className="tagesbogen">
-              Losfahren um <strong>{zeitText(losGehts)}</strong> · wieder zu Hause ca.{' '}
-              <strong>{zeitText(feierabend)}</strong>
+              Erster Termin <strong>{zeitText(terminStart(tagPlan.termine[0]))}</strong> · letzter endet{' '}
+              <strong>{zeitText(terminEnde(tagPlan.termine[tagPlan.termine.length - 1]))}</strong>
             </p>
           )}
         </>
@@ -441,7 +431,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
           tage={sichtbareTage}
           termine={termine.filter((t) => sichtbareTage.includes(t.date) || ansicht === 'woche')}
           klienten={klientenKarte}
-          weg={weg}
           heute={heute}
           zeigeKopf={ansicht === 'woche'}
           bereit={!laedt && geladeneWoche === montag}
@@ -465,7 +454,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
         <TerminDialog
           klienten={klienten}
           bekannte={termine}
-          weg={weg}
           vorlage={dialog.art === 'neu' ? dialog.vorlage : undefined}
           termin={dialog.art === 'bearbeiten' ? dialog.termin : undefined}
           onSchliessen={() => setDialog(null)}

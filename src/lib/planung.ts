@@ -198,59 +198,43 @@ export function wegText(w: Weg | null): string {
 
 /* ---------- Tagesplan ---------- */
 
-export type LueckenStatus = 'gut' | 'knapp' | 'zuKnapp' | 'ueberschneidung'
+/** Zwischenraum zwischen zwei Terminen: "gut" oder Überschneidung. */
+export type LueckenStatus = 'gut' | 'ueberschneidung'
 
 export type Luecke = {
   vor: Termin
   nach: Termin
   /** Freie Minuten zwischen Ende und nächstem Beginn (negativ = Überschneidung). */
   frei: number
-  weg: Weg
   status: LueckenStatus
 }
 
 export type Tagesplan = {
   termine: Termin[]
   luecken: Luecke[]
-  anfahrt: Weg | null
-  heimweg: Weg | null
   arbeitsMinuten: number
-  wegMinuten: number
-  wegKm: number
+  /** Summe aller freien Minuten zwischen den Terminen des Tages. */
+  zwischenMinuten: number
+  /** Anzahl der Überschneidungen. */
   probleme: number
 }
 
-export function lueckenStatus(frei: number, wegMinuten: number): LueckenStatus {
-  if (frei < 0) return 'ueberschneidung'
-  if (frei < wegMinuten) return 'zuKnapp'
-  if (frei < wegMinuten + PUFFER_MIN) return 'knapp'
-  return 'gut'
-}
-
-export function erstelleTagesplan(termineDesTages: Termin[], weg: Wegrechner): Tagesplan {
+export function erstelleTagesplan(termineDesTages: Termin[]): Tagesplan {
   const termine = sortiereTermine(termineDesTages)
   const luecken: Luecke[] = []
   for (let i = 1; i < termine.length; i++) {
     const vor = termine[i - 1]
     const nach = termine[i]
-    const w = weg(vor.client_id, nach.client_id)
     const frei = terminStart(nach) - terminEnde(vor)
-    luecken.push({ vor, nach, frei, weg: w, status: lueckenStatus(frei, w.minuten) })
+    luecken.push({ vor, nach, frei, status: frei < 0 ? 'ueberschneidung' : 'gut' })
   }
-
-  const anfahrt = termine.length ? weg(null, termine[0].client_id) : null
-  const heimweg = termine.length ? weg(termine[termine.length - 1].client_id, null) : null
-  const alleWege = [anfahrt, heimweg, ...luecken.map((l) => l.weg)].filter((w): w is Weg => !!w)
 
   return {
     termine,
     luecken,
-    anfahrt,
-    heimweg,
     arbeitsMinuten: termine.reduce((s, t) => s + terminDauer(t), 0),
-    wegMinuten: alleWege.reduce((s, w) => s + w.minuten, 0),
-    wegKm: alleWege.reduce((s, w) => s + w.km, 0),
-    probleme: luecken.filter((l) => l.status === 'zuKnapp' || l.status === 'ueberschneidung').length,
+    zwischenMinuten: luecken.reduce((s, l) => s + Math.max(0, l.frei), 0),
+    probleme: luecken.filter((l) => l.status === 'ueberschneidung').length,
   }
 }
 

@@ -28,8 +28,7 @@ import { ladeTermine, tabelleFehlt, zeitAusTerminErfassen } from '../lib/termine
 import Kalenderraster from './Kalenderraster'
 import TerminDialog, { type TerminVorlage } from './TerminDialog'
 import TerminDetails from './TerminDetails'
-import PlatzFinder from './PlatzFinder'
-import { LinksSymbol, PlusSymbol, RechtsSymbol, ZauberSymbol } from './Symbole'
+import { LinksSymbol, PlusSymbol, RechtsSymbol } from './Symbole'
 
 type Ansicht = 'tag' | 'woche'
 type Dialog = { art: 'neu'; vorlage: TerminVorlage } | { art: 'bearbeiten'; termin: Termin } | null
@@ -62,7 +61,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
   const [stand, setStand] = useState(0)
   const [dialog, setDialog] = useState<Dialog>(null)
   const [details, setDetails] = useState<Termin | null>(null)
-  const [finderOffen, setFinderOffen] = useState(false)
   const [meldung, setMeldung] = useState<Meldung | null>(null)
 
   const montag = wochenStart(datum)
@@ -154,7 +152,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
     [ansicht],
   )
 
-  const offenesFenster = !!(dialog || details || finderOffen)
+  const offenesFenster = !!(dialog || details)
   useEffect(() => {
     if (offenesFenster) setMeldung(null)
   }, [offenesFenster])
@@ -298,10 +296,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
       <div className="planung-aktionen">
         <button type="button" className="primary mit-symbol" onClick={() => neuerTermin()}>
           <PlusSymbol /> Termin
-        </button>
-        <button type="button" className="ghost mit-symbol finder-knopf" onClick={() => setFinderOffen(true)}>
-          <ZauberSymbol /> <span className="nur-gross">Wo passt ein neuer Termin?</span>
-          <span className="nur-klein">Wo passt es?</span>
         </button>
       </div>
 
@@ -484,18 +478,6 @@ export default function Planung({ onKlientOeffnen }: Props) {
           onKlientOeffnen={(k) => {
             setDetails(null)
             onKlientOeffnen(k)
-          }}
-        />
-      )}
-
-      {finderOffen && (
-        <PlatzFinder
-          klienten={klienten}
-          heute={heute}
-          onSchliessen={() => setFinderOffen(false)}
-          onEinplanen={(v) => {
-            setFinderOffen(false)
-            setDialog({ art: 'neu', vorlage: { client_id: v.client_id, date: v.date, start: v.start, dauer: v.dauer, wochen: v.wochen } })
           }}
         />
       )}

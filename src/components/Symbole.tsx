@@ -18,17 +18,6 @@ function Symbol({ children, className }: P & { children: React.ReactNode }) {
   )
 }
 
-export const RadSymbol = (p: P) => (
-  <Symbol {...p}>
-    <circle cx="5.5" cy="16.5" r="3.5" />
-    <circle cx="18.5" cy="16.5" r="3.5" />
-    <path d="M5.5 16.5L9 9h6l3.5 7.5" />
-    <path d="M9 9l3 7.5L15 9" />
-    <path d="M8 6h3" />
-    <path d="M15 9l-1-3h2.5" />
-  </Symbol>
-)
-
 export const OrtSymbol = (p: P) => (
   <Symbol {...p}>
     <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
@@ -88,13 +77,6 @@ export const SucheSymbol = (p: P) => (
   <Symbol {...p}>
     <circle cx="11" cy="11" r="7" />
     <path d="M20 20l-4-4" />
-  </Symbol>
-)
-
-export const ZauberSymbol = (p: P) => (
-  <Symbol {...p}>
-    <path d="M15 4V2M15 10V8M11 6h2M17 6h2" />
-    <path d="M3 21l11-11 2 2L5 23z" transform="translate(0 -2)" />
   </Symbol>
 )
 

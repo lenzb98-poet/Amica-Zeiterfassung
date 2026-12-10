@@ -75,20 +75,10 @@ Konto existiert.
   (z. B. „1 Std. 15 Min. frei“); eine Überschneidung wird rot markiert
 - Beim Anlegen zeigt das Fenster sofort den Zwischenraum zum Termin davor
   und danach
-- „Wo passt ein neuer Termin?“ schlägt für einen Klienten oder eine neue
-  Anfrage (nur Adresse) Plätze mit geringem Umweg vor und rechnet dafür
-  die Fahrzeit grob mit
 - Kennzahlen je Woche/Tag: Stunden, voraussichtlicher Umsatz, Zwischenraum
 - Vergangene Termine lassen sich mit einem Tipp (mit oder ohne Unterschrift)
   als Zeit erfassen und landen so in der nächsten Rechnung; in der
   Zeiterfassung erscheint ein heute geplanter Termin zum Übernehmen
-
-Nur die Platzsuche schätzt Wegzeiten: Adressen werden einmalig über
-OpenStreetMap (Nominatim) in Koordinaten umgewandelt und auf dem Gerät
-gemerkt — gesendet wird nur Straße, PLZ und Ort, kein Name. Gerechnet wird
-fürs **Fahrrad**: Luftlinie × 1,3 bei ca. 15 km/h plus 2 Minuten zum
-Abschließen, aufgerundet auf 5 Minuten. Angezeigt wird immer „ca.“.
-Startpunkt ist die Firmenadresse aus `src/lib/firma.ts`.
 
 **Einrichtung:** einmalig `supabase/migrations/20261209_planung.sql` im
 SQL-Editor von Supabase ausführen. Bis dahin zeigt der Reiter „Planung“ einen

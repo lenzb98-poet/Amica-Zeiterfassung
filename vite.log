@@ -1,18 +1,5 @@
 
-  VITE v5.4.21  ready in 838 ms
+  VITE v5.4.21  ready in 1200 ms
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
-4:41:15 PM [vite] hmr update /src/components/Planung.tsx, /src/components/TerminDialog.tsx, /src/components/PlatzFinder.tsx, /src/components/TerminDetails.tsx, /src/components/Kalenderraster.tsx
-4:41:36 PM [vite] hmr update /src/components/Kalenderraster.tsx
-4:41:36 PM [vite] hmr update /src/components/Planung.tsx
-4:41:36 PM [vite] hmr update /src/components/TerminDetails.tsx
-4:41:47 PM [vite] hmr update /src/components/TerminDialog.tsx
-4:42:01 PM [vite] hmr update /src/styles.css
-4:46:45 PM [vite] hmr update /src/components/Planung.tsx, /src/components/TerminDialog.tsx, /src/components/PlatzFinder.tsx, /src/components/TerminDetails.tsx, /src/components/Kalenderraster.tsx
-4:46:45 PM [vite] hmr update /src/components/PlatzFinder.tsx, /src/components/Planung.tsx, /src/components/TerminDialog.tsx, /src/components/TerminDetails.tsx, /src/components/Kalenderraster.tsx
-4:46:45 PM [vite] hmr update /src/components/Planung.tsx
-4:46:45 PM [vite] hmr update /src/components/Symbole.tsx
-4:46:45 PM [vite] hmr update /src/styles.css
-4:46:45 PM [vite] hmr update /src/components/PlatzFinder.tsx
-4:46:45 PM [vite] page reload src/lib/useWege.ts

@@ -37,7 +37,6 @@ type Props = {
 
 type Ziehen = {
   termin: Termin
-  modus: 'verschieben' | 'dauer'
   zeiger: number
   art: string
   x0: number
@@ -176,7 +175,7 @@ export default function Kalenderraster({
 
     if (!z.aktiv) {
       const weit = Math.hypot(dx, dy)
-      if (z.art === 'touch' && z.modus === 'verschieben') {
+      if (z.art === 'touch') {
         // Vor dem langen Drücken bewegt = der Finger will scrollen.
         if (weit > 8) {
           z.abgebrochen = true
@@ -204,16 +203,11 @@ export default function Kalenderraster({
     const minMin = vonStunde * 60
     const maxMin = bisStunde * 60
 
-    if (z.modus === 'verschieben') {
-      const dauer = ende0 - start0
-      const start = Math.min(Math.max(start0 + delta, minMin), maxMin - dauer)
-      const breite = spalten.getBoundingClientRect().width / tage.length
-      const tag = Math.min(tage.length - 1, Math.max(0, z.tag0 + Math.round(dx / breite)))
-      setVorschau({ id: z.termin.id, datum: tage[tag], start, ende: start + dauer })
-    } else {
-      const ende = Math.min(Math.max(ende0 + delta, start0 + RASTER), maxMin)
-      setVorschau({ id: z.termin.id, datum: z.termin.date, start: start0, ende })
-    }
+    const dauer = ende0 - start0
+    const start = Math.min(Math.max(start0 + delta, minMin), maxMin - dauer)
+    const breite = spalten.getBoundingClientRect().width / tage.length
+    const tag = Math.min(tage.length - 1, Math.max(0, z.tag0 + Math.round(dx / breite)))
+    setVorschau({ id: z.termin.id, datum: tage[tag], start, ende: start + dauer })
   }
 
   function beiLoslassen(e: PointerEvent) {
@@ -229,7 +223,7 @@ export default function Kalenderraster({
       const geaendert =
         v.datum !== termin.date || v.start !== terminStart(termin) || v.ende !== terminEnde(termin)
       if (geaendert) onVerschieben(termin, v.datum, v.start, v.ende)
-    } else if (!z.abgebrochen && z.modus === 'verschieben') {
+    } else if (!z.abgebrochen) {
       getipptRef.current = termin.id
     }
   }
@@ -239,14 +233,13 @@ export default function Kalenderraster({
     setVorschau(null)
   }
 
-  function beiDruecken(e: React.PointerEvent, termin: Termin, modus: Ziehen['modus']) {
+  function beiDruecken(e: React.PointerEvent, termin: Termin) {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     e.stopPropagation()
     if (ziehRef.current) aufraeumen()
 
     const z: Ziehen = {
       termin,
-      modus,
       zeiger: e.pointerId,
       art: e.pointerType,
       x0: e.clientX,
@@ -260,8 +253,8 @@ export default function Kalenderraster({
     ziehRef.current = z
 
     if (e.pointerType === 'touch') {
-      if (modus === 'dauer') aktivieren(z)
-      else z.timer = window.setTimeout(() => ziehRef.current === z && aktivieren(z), LANGES_DRUECKEN_MS)
+      // Erst nach langem Drücken wird verschoben, sonst scrollt der Finger.
+      z.timer = window.setTimeout(() => ziehRef.current === z && aktivieren(z), LANGES_DRUECKEN_MS)
     }
 
     window.addEventListener('pointermove', fest.bewegung)
@@ -359,7 +352,7 @@ export default function Kalenderraster({
                           .filter(Boolean)
                           .join(' ')}
                         style={stil}
-                        onPointerDown={(e) => beiDruecken(e, t, 'verschieben')}
+                        onPointerDown={(e) => beiDruecken(e, t)}
                         onClick={(e) => {
                           e.stopPropagation()
                           if (getipptRef.current === t.id) {
@@ -386,11 +379,6 @@ export default function Kalenderraster({
                           {zeitText(terminStart(t))} – {zeitText(terminEnde(t))}
                         </span>
                         {dauer >= 75 && t.note && <span className="termin-notiz">{t.note}</span>}
-                        <span
-                          className="termin-griff"
-                          onPointerDown={(e) => beiDruecken(e, t, 'dauer')}
-                          aria-hidden="true"
-                        />
                       </div>
                     )
                   })}

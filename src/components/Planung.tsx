@@ -441,7 +441,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
       )}
 
       <p className="hinweis klein zentriert tipp">
-        Tipp: Termin gedrückt halten und ziehen zum Verschieben · unten am Termin ziehen ändert die Dauer.
+        Tipp: Termin gedrückt halten und ziehen zum Verschieben. Die Dauer änderst du über „Bearbeiten“.
       </p>
 
       {dialog && (

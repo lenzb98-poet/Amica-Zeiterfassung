@@ -67,8 +67,9 @@ Konto existiert.
 - Wochen- und Tagesansicht wie in einem Kalender, jeder Klient in seiner
   eigenen Farbe (Farbe wird beim Klienten gewählt)
 - Freie Stelle antippen → neuer Termin; Termin gedrückt halten und ziehen
-  verschiebt ihn (auch auf einen anderen Tag), unten am Termin ziehen ändert
-  die Dauer; „Rückgängig“ in der Meldung
+  verschiebt ihn (auch auf einen anderen Tag); „Rückgängig“ in der Meldung.
+  Die Dauer lässt sich nur über „Bearbeiten“ ändern, damit sie nicht
+  versehentlich verrutscht
 - Wiederkehrende Termine (jede Woche, alle 2 oder 4 Wochen); Änderungen und
   Löschen wahlweise nur für einen oder für alle folgenden Termine
 - Zwischen zwei Terminen steht direkt im Kalender, wie viel Zeit frei ist

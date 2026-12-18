@@ -9,6 +9,10 @@ export type Termin = {
   repeat_weeks: number | null
   time_entry_id: string | null
   created_at: string
+  /** Nur im Kalender: ein schon erfasster Zeiteintrag, kein geplanter Termin. */
+  aus_zeiterfassung?: boolean
+  /** Nur bei erfassten Zeiten: wurde schon in einer Rechnung abgerechnet. */
+  abgerechnet?: boolean
 }
 
 /* ---------- Datum und Uhrzeit ---------- */

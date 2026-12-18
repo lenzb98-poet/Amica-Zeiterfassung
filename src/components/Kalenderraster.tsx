@@ -236,6 +236,8 @@ export default function Kalenderraster({
   function beiDruecken(e: React.PointerEvent, termin: Termin) {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     e.stopPropagation()
+    // Schon erfasste Zeiten lassen sich nur ansehen, nicht verschieben.
+    if (termin.aus_zeiterfassung) return
     if (ziehRef.current) aufraeumen()
 
     const z: Ziehen = {
@@ -347,6 +349,7 @@ export default function Kalenderraster({
                           zieht && 'zieht',
                           vorbei && 'vorbei',
                           dauer < 45 && 'kurz',
+                          t.aus_zeiterfassung && 'erfasst',
                           s.spalten > 1 && 'ueberlappt',
                         ]
                           .filter(Boolean)
@@ -355,7 +358,7 @@ export default function Kalenderraster({
                         onPointerDown={(e) => beiDruecken(e, t)}
                         onClick={(e) => {
                           e.stopPropagation()
-                          if (getipptRef.current === t.id) {
+                          if (t.aus_zeiterfassung || getipptRef.current === t.id) {
                             getipptRef.current = null
                             onTerminTippen(t)
                           }

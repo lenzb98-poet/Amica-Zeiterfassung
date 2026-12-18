@@ -77,6 +77,11 @@ Konto existiert.
 - Beim Anlegen zeigt das Fenster sofort den Zwischenraum zum Termin davor
   und danach
 - Kennzahlen je Woche/Tag: Stunden, voraussichtlicher Umsatz, Zwischenraum
+- Schon erfasste Zeiten aus der Zeiterfassung erscheinen ebenfalls im
+  Kalender, auch für zurückliegende Wochen (in der Farbe des Klienten, mit ✓).
+  Sie sind nur zum Ansehen und lassen sich nicht verschieben; Zeiten, die zu
+  einem Termin gehören, werden nicht doppelt gezeigt, Zeiten ohne Uhrzeit
+  gar nicht
 - Vergangene Termine lassen sich mit einem Tipp (mit oder ohne Unterschrift)
   als Zeit erfassen und landen so in der nächsten Rechnung; in der
   Zeiterfassung erscheint ein heute geplanter Termin zum Übernehmen

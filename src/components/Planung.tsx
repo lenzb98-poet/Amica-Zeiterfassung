@@ -24,7 +24,7 @@ import {
   type Tagesplan,
   type Termin,
 } from '../lib/planung'
-import { ladeTermine, tabelleFehlt, zeitAusTerminErfassen } from '../lib/termine'
+import { ladeErfassteZeiten, ladeTermine, tabelleFehlt, zeitAusTerminErfassen } from '../lib/termine'
 import Kalenderraster from './Kalenderraster'
 import TerminDialog, { type TerminVorlage } from './TerminDialog'
 import TerminDetails from './TerminDetails'
@@ -52,6 +52,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
   const [ansicht, setAnsicht] = useState<Ansicht>(startAnsicht)
   const [klienten, setKlienten] = useState<Klient[]>([])
   const [termine, setTermine] = useState<Termin[]>([])
+  const [zeiten, setZeiten] = useState<Termin[]>([])
   const [offene, setOffene] = useState<Termin[]>([])
   const [offeneAufgeklappt, setOffeneAufgeklappt] = useState(false)
   const [laedt, setLaedt] = useState(true)
@@ -90,12 +91,16 @@ export default function Planung({ onKlientOeffnen }: Props) {
   useEffect(() => {
     let abgebrochen = false
     setLaedt(true)
-    ladeTermine(montag, plusTage(montag, 6)).then(({ data, error }) => {
+    Promise.all([
+      ladeTermine(montag, plusTage(montag, 6)),
+      ladeErfassteZeiten(montag, plusTage(montag, 6)),
+    ]).then(([{ data, error }, erfasst]) => {
       if (abgebrochen) return
       if (tabelleFehlt(error)) setFehlt(true)
       else if (error) setFehler('Die Termine konnten nicht geladen werden.')
       else {
         setTermine(data ?? [])
+        setZeiten(erfasst)
         setFehler(null)
       }
       setGeladeneWoche(montag)
@@ -115,14 +120,17 @@ export default function Planung({ onKlientOeffnen }: Props) {
 
   const neuLaden = useCallback(() => setStand((s) => s + 1), [])
 
+  // Geplante Termine und schon erfasste Zeiten zusammen im Kalender.
+  const eintraege = useMemo(() => [...termine, ...zeiten], [termine, zeiten])
+
   const klientenKarte = useMemo(() => new Map(klienten.map((k) => [k.id, k])), [klienten])
   const klientName = useCallback((id: string) => klientenKarte.get(id)?.name ?? 'Unbekannt', [klientenKarte])
 
   const plaene = useMemo(() => {
     const karte = new Map<string, Tagesplan>()
-    for (const d of tage) karte.set(d, erstelleTagesplan(termine.filter((t) => t.date === d)))
+    for (const d of tage) karte.set(d, erstelleTagesplan(eintraege.filter((t) => t.date === d)))
     return karte
-  }, [tage, termine])
+  }, [tage, eintraege])
 
   const sichtbareTage = ansicht === 'woche' ? tage : [datum]
   const bilanz = useMemo(() => {
@@ -423,7 +431,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
         <Kalenderraster
           key={`${ansicht}-${ansicht === 'woche' ? montag : datum}`}
           tage={sichtbareTage}
-          termine={termine.filter((t) => sichtbareTage.includes(t.date) || ansicht === 'woche')}
+          termine={eintraege.filter((t) => sichtbareTage.includes(t.date) || ansicht === 'woche')}
           klienten={klientenKarte}
           heute={heute}
           zeigeKopf={ansicht === 'woche'}
@@ -434,7 +442,7 @@ export default function Planung({ onKlientOeffnen }: Props) {
         />
       </div>
 
-      {!laedt && termine.length === 0 && (
+      {!laedt && eintraege.length === 0 && (
         <p className="hinweis zentriert">
           Diese Woche ist noch leer. Tippe auf eine freie Stelle im Kalender, um einen Termin einzutragen.
         </p>

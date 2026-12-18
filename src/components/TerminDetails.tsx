@@ -82,7 +82,15 @@ export default function TerminDetails({
         farbe={farbe}
         onSchliessen={onSchliessen}
         fuss={
-          loeschFrage ? (
+          termin.aus_zeiterfassung ? (
+            klient && (
+              <div className="knopfreihe">
+                <button type="button" className="primary" onClick={() => onKlientOeffnen(klient)}>
+                  In der Zeiterfassung öffnen
+                </button>
+              </div>
+            )
+          ) : loeschFrage ? (
             <div className="loesch-frage">
               <span>{termin.series_id ? 'Welche Termine löschen?' : 'Diesen Termin löschen?'}</span>
               <div className="knopfreihe">
@@ -129,7 +137,7 @@ export default function TerminDetails({
             </span>
           </li>
 
-          {termin.series_id && (
+          {!termin.aus_zeiterfassung && termin.series_id && (
             <li>
               <WiederholenSymbol />
               <span>{rhythmusText(termin.repeat_weeks)}</span>
@@ -174,7 +182,14 @@ export default function TerminDetails({
           )}
         </ul>
 
-        {termin.time_entry_id ? (
+        {termin.aus_zeiterfassung ? (
+          <div className="erfasst-hinweis">
+            <HakenSymbol />
+            <span>
+              Aus der Zeiterfassung{termin.abgerechnet ? ' · schon abgerechnet' : ' · noch nicht abgerechnet'}
+            </span>
+          </div>
+        ) : termin.time_entry_id ? (
           <div className="erfasst-hinweis">
             <HakenSymbol />
             <span>Zeit ist erfasst.</span>

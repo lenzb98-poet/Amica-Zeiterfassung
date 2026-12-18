@@ -17,6 +17,7 @@ import {
   type Termin,
 } from '../lib/planung'
 import {
+  ladeErfassteZeiten,
   ladeTermine,
   serienLaenge,
   termineAnlegen,
@@ -108,8 +109,8 @@ export default function TerminDialog({ klienten, bekannte, vorlage, termin, onGe
     let abgebrochen = false
     const letzter = serienDaten[serienDaten.length - 1] ?? datum
     const t = window.setTimeout(async () => {
-      const { data } = await ladeTermine(datum, letzter)
-      if (!abgebrochen) setUmfeld(data ?? [])
+      const [{ data }, erfasst] = await Promise.all([ladeTermine(datum, letzter), ladeErfassteZeiten(datum, letzter)])
+      if (!abgebrochen) setUmfeld([...(data ?? []), ...erfasst])
     }, 200)
     return () => {
       abgebrochen = true

@@ -1,6 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-import { plusTage, terminDauer, type Termin } from './planung'
+import { minutenVon, plusTage, terminDauer, type Termin } from './planung'
 
 /** Die Tabelle gibt es noch nicht – die Datenbank-Erweiterung fehlt. */
 export function tabelleFehlt(error: PostgrestError | null): boolean {
@@ -17,6 +17,45 @@ export async function ladeTermine(von: string, bis: string) {
     .order('date')
     .order('start_time')
     .returns<Termin[]>()
+}
+
+/**
+ * Bereits erfasste Zeiten (Reiter "Zeiterfassung") als Kalendereinträge.
+ * Zeiten, die zu einem geplanten Termin gehören, fehlen hier, damit nichts
+ * doppelt erscheint; Einträge ohne Uhrzeit oder über Mitternacht auch.
+ */
+export async function ladeErfassteZeiten(von: string, bis: string): Promise<Termin[]> {
+  const { data, error } = await supabase
+    .from('time_entries')
+    .select('id, client_id, entry_date, start_time, end_time, note, invoice_id, created_at')
+    .gte('entry_date', von)
+    .lte('entry_date', bis)
+    .not('start_time', 'is', null)
+    .not('end_time', 'is', null)
+  if (error || !data?.length) return []
+
+  const { data: verknuepft } = await supabase
+    .from('appointments')
+    .select('time_entry_id')
+    .in('time_entry_id', data.map((z) => z.id))
+  const belegt = new Set((verknuepft ?? []).map((a) => a.time_entry_id as string))
+
+  return data
+    .filter((z) => !belegt.has(z.id) && minutenVon(z.end_time) > minutenVon(z.start_time))
+    .map((z) => ({
+      id: `z-${z.id}`,
+      client_id: z.client_id,
+      date: z.entry_date,
+      start_time: z.start_time,
+      end_time: z.end_time,
+      note: z.note,
+      series_id: null,
+      repeat_weeks: null,
+      time_entry_id: z.id,
+      created_at: z.created_at,
+      aus_zeiterfassung: true,
+      abgerechnet: !!z.invoice_id,
+    }))
 }
 
 export type TerminDaten = {

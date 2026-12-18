@@ -42,6 +42,15 @@ export default function Rechnungen() {
   const [nachtragenOffen, setNachtragenOffen] = useState(false)
   const [alleRechnungen, setAlleRechnungen] = useState(false)
 
+  // Offene Rechnungen, deren Zahlungsziel verstrichen ist – die älteste zuerst.
+  const ueberfaellige = useMemo(
+    () =>
+      rechnungen
+        .filter((r) => r.status === 'offen' && tageUeberfaellig(r.invoice_date, FIRMA.zahlungszielTage) > 0)
+        .sort((a, b) => a.invoice_date.localeCompare(b.invoice_date)),
+    [rechnungen],
+  )
+
   const schliessen = useZurueckWisch(
     offeneRechnung !== null,
     () => setOffeneRechnung(null),
@@ -239,6 +248,33 @@ export default function Rechnungen() {
           </ul>
         )}
       </div>
+
+      {ueberfaellige.length > 0 && (
+        <section className="karte ueberfaellig-block" aria-label="Überfällige Rechnungen">
+          <h3 className="abschnitt-titel">
+            {ueberfaellige.length === 1 ? 'Überfällige Rechnung' : `${ueberfaellige.length} überfällige Rechnungen`}
+            <span className="ueberfaellig-summe">
+              {formatiereEuro(ueberfaellige.reduce((summe, r) => summe + Number(r.total), 0))} offen
+            </span>
+          </h3>
+          <ul className="ueberfaellig-liste">
+            {ueberfaellige.map((rechnung) => (
+              <li key={rechnung.id}>
+                <button type="button" className="rechnung-knopf" onClick={() => setOffeneRechnung(rechnung)}>
+                  <span className="rechnung-zeile">
+                    <span className="klient-name">{rechnung.number}</span>
+                    <span className="klient-name">{formatiereEuro(Number(rechnung.total))}</span>
+                  </span>
+                  <span className="rechnung-zeile">
+                    <span className="hinweis">{rechnung.recipient.name}</span>
+                    <StatusSchild rechnung={rechnung} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <h3 className="abschnitt-titel">Erstellte Rechnungen</h3>
       {!laedt && rechnungen.length === 0 ? (
